@@ -17,6 +17,16 @@ PROVENANCE_PREFIX = "prov"
 ENTITY_PREFIX = "ent"
 MENTION_PREFIX = "mnt"
 JOB_PREFIX = "job"
+POLICY_PREFIX = "pol"
+ISSUER_PREFIX = "iss"
+CLASSIFICATION_PREFIX = "cls"
+RELATION_PREFIX = "rel"
+EXTRACTION_PREFIX = "ext"
+INTENSITY_PREFIX = "int"
+COMPARISON_PREFIX = "cmp"
+SYNC_PREFIX = "syn"
+DISCOVERY_PREFIX = "dsc"
+ATTACHMENT_PREFIX = "att"
 
 # Alphabet used for the random suffix (alphanumeric, no ambiguous chars).
 _ALPHABET = string.ascii_lowercase + string.digits

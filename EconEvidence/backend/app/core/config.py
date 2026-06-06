@@ -60,6 +60,21 @@ class Settings(BaseSettings):
     URL_IMPORT_MAX_SIZE_MB: int = 20
     URL_IMPORT_USER_AGENT: str = "EconEvidence/0.1 Research Document Importer"
 
+    # ── Policy Intelligence ─────────────────────────────────────────────
+    POLICY_SYNC_ENABLED: bool = True
+    POLICY_SYNC_DEFAULT_RATE_LIMIT_PER_MINUTE: int = 20
+    POLICY_SYNC_DEFAULT_CONCURRENCY: int = 2
+    POLICY_FETCH_TIMEOUT_SECONDS: int = 20
+    POLICY_FETCH_MAX_REDIRECTS: int = 5
+    POLICY_FETCH_MAX_HTML_SIZE_MB: int = 20
+    POLICY_ATTACHMENT_MAX_SIZE_MB: int = 100
+    POLICY_MAX_DISCOVERY_PAGES: int = 10
+    POLICY_MAX_ITEMS_PER_SYNC: int = 500
+    POLICY_RESPECT_ROBOTS: bool = True
+    POLICY_USER_AGENT: str = "EconEvidence/0.2 Policy Research Importer"
+    POLICY_CLASSIFICATION_MODE: str = "rule_based"
+    POLICY_INTENSITY_SCORE_VERSION: str = "v1"
+
     # ── Logging ──────────────────────────────────────────────────────────
     LOG_LEVEL: str = "INFO"
     LOG_FORMAT: str = "json"

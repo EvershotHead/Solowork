@@ -11,6 +11,9 @@ from app.api.v1.endpoints import (
     evidence,
     health,
     ingestion,
+    policies,
+    policy_sources,
+    policy_sync,
     search,
     settings,
     sources,
@@ -27,3 +30,6 @@ api_router.include_router(evidence.router, prefix="/evidence", tags=["evidence"]
 api_router.include_router(entities.router, prefix="/entities", tags=["entities"])
 api_router.include_router(settings.router, prefix="/settings", tags=["settings"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
+api_router.include_router(policies.router, prefix="/policies", tags=["policies"])
+api_router.include_router(policy_sources.router, prefix="/policy-sources", tags=["policy-sources"])
+api_router.include_router(policy_sync.router, prefix="/policy-sync", tags=["policy-sync"])

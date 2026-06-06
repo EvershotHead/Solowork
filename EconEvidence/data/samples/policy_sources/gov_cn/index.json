@@ -1,0 +1,18 @@
+{
+  "adapter_name": "gov_cn",
+  "base_url": "https://www.example-gov.cn/zhengce",
+  "items": [
+    {
+      "external_id": "gov_cn_001",
+      "title": "关于支持先进制造业数字化转型的若干意见",
+      "detail_file": "detail_001.html",
+      "publish_date": "2024-03-15"
+    },
+    {
+      "external_id": "gov_cn_002",
+      "title": "关于废止部分旧版产业政策的通知",
+      "detail_file": "detail_002.html",
+      "publish_date": "2024-08-20"
+    }
+  ]
+}

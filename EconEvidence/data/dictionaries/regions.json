@@ -1,0 +1,309 @@
+{
+  "dictionary_name": "regions",
+  "version": "2.0.0",
+  "description": "中国行政区划及经济区划标准名称字典",
+  "updated_date": "2024-06-01",
+  "regions": [
+    {
+      "canonical_name": "全国",
+      "region_type": "country",
+      "region_code": "CN",
+      "aliases": ["中国", "中华人民共和国", "全国范围", "全国性"],
+      "parent_region": null
+    },
+    {
+      "canonical_name": "北京市",
+      "region_type": "province",
+      "region_code": "110000",
+      "aliases": ["北京", "京"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "天津市",
+      "region_type": "province",
+      "region_code": "120000",
+      "aliases": ["天津", "津"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "上海市",
+      "region_type": "province",
+      "region_code": "310000",
+      "aliases": ["上海", "沪"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "重庆市",
+      "region_type": "province",
+      "region_code": "500000",
+      "aliases": ["重庆", "渝"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "河北省",
+      "region_type": "province",
+      "region_code": "130000",
+      "aliases": ["河北", "冀"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "山西省",
+      "region_type": "province",
+      "region_code": "140000",
+      "aliases": ["山西", "晋"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "辽宁省",
+      "region_type": "province",
+      "region_code": "210000",
+      "aliases": ["辽宁", "辽"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "吉林省",
+      "region_type": "province",
+      "region_code": "220000",
+      "aliases": ["吉林", "吉"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "黑龙江省",
+      "region_type": "province",
+      "region_code": "230000",
+      "aliases": ["黑龙江", "黑"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "江苏省",
+      "region_type": "province",
+      "region_code": "320000",
+      "aliases": ["江苏", "苏"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "浙江省",
+      "region_type": "province",
+      "region_code": "330000",
+      "aliases": ["浙江", "浙"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "安徽省",
+      "region_type": "province",
+      "region_code": "340000",
+      "aliases": ["安徽", "皖"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "福建省",
+      "region_type": "province",
+      "region_code": "350000",
+      "aliases": ["福建", "闽"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "江西省",
+      "region_type": "province",
+      "region_code": "360000",
+      "aliases": ["江西", "赣"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "山东省",
+      "region_type": "province",
+      "region_code": "370000",
+      "aliases": ["山东", "鲁"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "河南省",
+      "region_type": "province",
+      "region_code": "410000",
+      "aliases": ["河南", "豫"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "湖北省",
+      "region_type": "province",
+      "region_code": "420000",
+      "aliases": ["湖北", "鄂"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "湖南省",
+      "region_type": "province",
+      "region_code": "430000",
+      "aliases": ["湖南", "湘"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "广东省",
+      "region_type": "province",
+      "region_code": "440000",
+      "aliases": ["广东", "粤"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "海南省",
+      "region_type": "province",
+      "region_code": "460000",
+      "aliases": ["海南", "琼"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "四川省",
+      "region_type": "province",
+      "region_code": "510000",
+      "aliases": ["四川", "川", "蜀"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "贵州省",
+      "region_type": "province",
+      "region_code": "520000",
+      "aliases": ["贵州", "黔", "贵"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "云南省",
+      "region_type": "province",
+      "region_code": "530000",
+      "aliases": ["云南", "滇", "云"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "陕西省",
+      "region_type": "province",
+      "region_code": "610000",
+      "aliases": ["陕西", "陕", "秦"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "甘肃省",
+      "region_type": "province",
+      "region_code": "620000",
+      "aliases": ["甘肃", "甘", "陇"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "青海省",
+      "region_type": "province",
+      "region_code": "630000",
+      "aliases": ["青海", "青"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "台湾省",
+      "region_type": "province",
+      "region_code": "710000",
+      "aliases": ["台湾", "台"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "内蒙古自治区",
+      "region_type": "province",
+      "region_code": "150000",
+      "aliases": ["内蒙古", "蒙", "内蒙"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "广西壮族自治区",
+      "region_type": "province",
+      "region_code": "450000",
+      "aliases": ["广西", "桂"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "西藏自治区",
+      "region_type": "province",
+      "region_code": "540000",
+      "aliases": ["西藏", "藏"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "宁夏回族自治区",
+      "region_type": "province",
+      "region_code": "640000",
+      "aliases": ["宁夏", "宁"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "新疆维吾尔自治区",
+      "region_type": "province",
+      "region_code": "650000",
+      "aliases": ["新疆", "新"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "香港特别行政区",
+      "region_type": "province",
+      "region_code": "810000",
+      "aliases": ["香港", "港", "HK"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "澳门特别行政区",
+      "region_type": "province",
+      "region_code": "820000",
+      "aliases": ["澳门", "澳", "MO"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "长三角地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_YRD",
+      "aliases": ["长三角", "长江三角洲", "长三角经济区", "长江三角洲区域"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "珠三角地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_PRD",
+      "aliases": ["珠三角", "珠江三角洲", "珠三角经济区", "珠江三角洲区域"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "京津冀地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_JJJ",
+      "aliases": ["京津冀", "京津冀协同发展区", "京津冀城市群"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "成渝地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_CY",
+      "aliases": ["成渝", "成渝地区双城经济圈", "成渝经济区", "成渝城市群"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "粤港澳大湾区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_GBA",
+      "aliases": ["粤港澳大湾区", "大湾区", "GBA"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "中部地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_CENTRAL",
+      "aliases": ["中部", "中部六省", "中部地区", "中部崛起"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "西部地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_WEST",
+      "aliases": ["西部", "西部地区", "西部大开发", "西部十二省"],
+      "parent_region": "全国"
+    },
+    {
+      "canonical_name": "东北地区",
+      "region_type": "economic_zone",
+      "region_code": "EZ_NORTHEAST",
+      "aliases": ["东北", "东北地区", "东北三省", "东北振兴"],
+      "parent_region": "全国"
+    }
+  ]
+}

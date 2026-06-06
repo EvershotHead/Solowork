@@ -1,0 +1,12 @@
+{
+  "adapter_name": "ndrc",
+  "base_url": "https://www.example-ndrc.cn/xxgk/zcfb",
+  "items": [
+    {
+      "external_id": "ndrc_001",
+      "title": "绿色产业投资引导基金管理办法",
+      "detail_file": "detail_001.html",
+      "publish_date": "2024-06-01"
+    }
+  ]
+}

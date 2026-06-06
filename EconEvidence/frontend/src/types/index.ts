@@ -270,3 +270,125 @@ export interface EntityMentionResponse {
   start_offset: number;
   end_offset: number;
 }
+
+// ============================================================
+// Policy Types
+// ============================================================
+
+export interface PolicyProfile {
+  policy_id: string;
+  document_id: string;
+  policy_title: string;
+  short_title?: string;
+  document_number?: string;
+  document_type: string;
+  legal_level: string;
+  validity_status: string;
+  policy_orientation: string;
+  policy_intensity_score?: number;
+  primary_issuer_id?: string;
+  publish_date?: string;
+  issue_date?: string;
+  effective_date?: string;
+  expiry_date?: string;
+  is_jointly_issued: boolean;
+  is_draft: boolean;
+  is_sample: boolean;
+  manual_review_status: string;
+  source_id?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface PolicyDetail extends PolicyProfile {
+  issuers: PolicyIssuerLink[];
+  classifications: PolicyClassification[];
+  relations: PolicyRelation[];
+  intensity?: PolicyIntensity;
+  attachments: PolicyAttachment[];
+  document_title?: string;
+  source_url?: string;
+}
+
+export interface PolicyIssuerLink {
+  issuer_id: string;
+  role: string;
+  confidence: number;
+  extraction_method: string;
+  verified: boolean;
+  canonical_name?: string;
+  short_name?: string;
+}
+
+export interface PolicyClassification {
+  classification_id: string;
+  classification_type: string;
+  classification_code: string;
+  classification_label: string;
+  confidence: number;
+  score: number;
+  extraction_method: string;
+  verified: boolean;
+}
+
+export interface PolicyRelation {
+  relation_id: string;
+  source_policy_id: string;
+  target_policy_id?: string;
+  relation_type: string;
+  confidence: number;
+  verified: boolean;
+  referenced_title?: string;
+  resolution_status: string;
+}
+
+export interface PolicyIntensity {
+  score: number;
+  score_version: string;
+  feature_values_json?: Record<string, any>;
+  explanation_json?: Record<string, any>;
+}
+
+export interface PolicyAttachment {
+  attachment_id: string;
+  file_name?: string;
+  mime_type?: string;
+  file_size?: number;
+  attachment_type: string;
+  processing_status: string;
+  source_url?: string;
+}
+
+export interface PolicyTimelineEvent {
+  event_id: string;
+  event_type: string;
+  event_date: string;
+  policy_id: string;
+  title: string;
+  issuer_names: string[];
+  topics: string[];
+  industries: string[];
+}
+
+export interface SyncRun {
+  sync_run_id: string;
+  source_id: string;
+  adapter_name: string;
+  status: string;
+  discovered_count: number;
+  created_count: number;
+  updated_count: number;
+  failed_count: number;
+  started_at?: string;
+  completed_at?: string;
+  error_message?: string;
+}
+
+export interface AdapterInfo {
+  adapter_name: string;
+  display_name: string;
+  version: string;
+  enabled: boolean;
+  supports_incremental_sync: boolean;
+  supports_attachments: boolean;
+}

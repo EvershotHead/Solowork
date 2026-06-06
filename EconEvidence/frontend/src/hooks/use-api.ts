@@ -18,6 +18,11 @@ import type {
   EntityResponse,
   EntityMentionResponse,
   PaginatedResponse,
+  PolicyProfile,
+  PolicyDetail,
+  PolicyTimelineEvent,
+  SyncRun,
+  AdapterInfo,
 } from "@/types"
 
 // ============================================================
@@ -294,6 +299,135 @@ export function useEntityMentions(id: string) {
   return useQuery<EntityMentionResponse[]>({
     queryKey: ["entities", id, "mentions"],
     queryFn: () => api.entities.mentions(id),
+    enabled: !!id,
+  })
+}
+
+// ============================================================
+// Policy
+// ============================================================
+
+export function usePolicyDashboard() {
+  return useQuery<any>({
+    queryKey: ["policy", "dashboard"],
+    queryFn: () => api.policy.dashboard(),
+  })
+}
+
+export function usePolicies(params?: Record<string, string>) {
+  return useQuery<PaginatedResponse<PolicyProfile>>({
+    queryKey: ["policies", params],
+    queryFn: () => api.policy.list(params),
+  })
+}
+
+export function usePolicy(id: string) {
+  return useQuery<PolicyDetail>({
+    queryKey: ["policies", id],
+    queryFn: () => api.policy.get(id),
+    enabled: !!id,
+  })
+}
+
+export function usePolicyTimeline(params?: Record<string, string>) {
+  return useQuery<PolicyTimelineEvent[]>({
+    queryKey: ["policy", "timeline", params],
+    queryFn: () => api.policy.timeline(params),
+  })
+}
+
+export function usePolicyCompare() {
+  const queryClient = useQueryClient()
+  return useMutation<any, Error, any>({
+    mutationFn: (data) => api.policy.compare(data),
+  })
+}
+
+export function usePolicyReview() {
+  const queryClient = useQueryClient()
+  return useMutation<any, Error, { id: string; data: any }>({
+    mutationFn: ({ id, data }) => api.policy.review(id, data),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ["policies", id] })
+      queryClient.invalidateQueries({ queryKey: ["policy", "dashboard"] })
+    },
+  })
+}
+
+export function usePolicyExtract() {
+  const queryClient = useQueryClient()
+  return useMutation<any, Error, { id: string; data: any }>({
+    mutationFn: ({ id, data }) => api.policy.extract(id, data),
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ["policies", id] })
+    },
+  })
+}
+
+export function usePolicyTaxonomies(type?: string) {
+  return useQuery<any>({
+    queryKey: ["policy", "taxonomies", type],
+    queryFn: () => api.policy.taxonomies(type),
+  })
+}
+
+export function usePolicyExport() {
+  return useMutation<any, Error, any>({
+    mutationFn: (data) => api.policy.export(data),
+  })
+}
+
+// ============================================================
+// Policy Sources
+// ============================================================
+
+export function usePolicyAdapters() {
+  return useQuery<AdapterInfo[]>({
+    queryKey: ["policySources", "adapters"],
+    queryFn: () => api.policySources.adapters(),
+  })
+}
+
+export function useTestPolicyAdapter() {
+  return useMutation<any, Error, string>({
+    mutationFn: (name) => api.policySources.testAdapter(name),
+  })
+}
+
+export function usePolicySourceSync() {
+  const queryClient = useQueryClient()
+  return useMutation<any, Error, { sourceId: string; data: any }>({
+    mutationFn: ({ sourceId, data }) => api.policySources.sync(sourceId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["policySync", "runs"] })
+      queryClient.invalidateQueries({ queryKey: ["policy", "dashboard"] })
+    },
+  })
+}
+
+// ============================================================
+// Policy Sync
+// ============================================================
+
+export function useSyncRuns(params?: Record<string, string>) {
+  return useQuery<PaginatedResponse<SyncRun>>({
+    queryKey: ["policySync", "runs", params],
+    queryFn: () => api.policySync.runs(params),
+  })
+}
+
+export function useSyncRun(id: string) {
+  return useQuery<SyncRun>({
+    queryKey: ["policySync", "runs", id],
+    queryFn: () => api.policySync.getRun(id),
+    enabled: !!id,
+  })
+}
+
+export function useSyncRunItems(id: string, params?: Record<string, string>) {
+  return useQuery<any>({
+    queryKey: ["policySync", "runs", id, "items", params],
+    queryFn: () => api.policySync.runItems(id, params),
     enabled: !!id,
   })
 }

@@ -1,4 +1,4 @@
-.PHONY: up down test lint build migrate samples sample-ingest
+.PHONY: up down test lint build migrate samples sample-ingest policy-samples policy-sync test-policy
 
 up:
 	docker compose up --build
@@ -23,3 +23,12 @@ samples:
 
 sample-ingest:
 	python scripts/run_sample_ingestion.py
+
+policy-samples:
+	python scripts/generate_policy_sample_data.py
+
+policy-sync:
+	python scripts/run_policy_sample_sync.py
+
+test-policy:
+	cd backend && pytest app/tests/test_policy_*.py

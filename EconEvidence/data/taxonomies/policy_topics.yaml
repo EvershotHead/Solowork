@@ -1,0 +1,517 @@
+# EconEvidence 政策主题分类体系
+# 版本: 2.0.0
+# 更新日期: 2024-06-01
+
+taxonomy_name: policy_topics
+version: "2.0.0"
+description: "经济政策主题分类，覆盖宏观经济、财政金融、产业贸易等核心领域"
+
+topics:
+  - code: PT001
+    label: 宏观经济
+    description: "涉及国民经济整体运行、GDP增长、经济周期、宏观调控等方面的政策"
+    keywords:
+      - 宏观经济
+      - 经济增长
+      - GDP
+      - 经济运行
+      - 宏观调控
+      - 经济形势
+      - 经济周期
+      - 稳增长
+      - 经济下行
+      - 经济复苏
+    negative_keywords:
+      - 微观
+      - 企业个体
+      - 个人消费行为
+    parent_code: null
+
+  - code: PT002
+    label: 财政政策
+    description: "涉及政府收支、预算安排、财政赤字、政府债务等财政领域的政策"
+    keywords:
+      - 财政政策
+      - 财政收支
+      - 预算
+      - 财政赤字
+      - 政府债务
+      - 地方债
+      - 专项债
+      - 财政支出
+      - 财政收入
+      - 减税降费
+    negative_keywords:
+      - 货币政策
+      - 利率
+      - 货币供应
+    parent_code: null
+
+  - code: PT003
+    label: 货币金融
+    description: "涉及货币政策、金融体系、信贷投放、利率汇率等金融领域的政策"
+    keywords:
+      - 货币政策
+      - 金融
+      - 信贷
+      - 利率
+      - 汇率
+      - 流动性
+      - 降准
+      - 降息
+      - 货币供应量
+      - 社融
+    negative_keywords:
+      - 财政补贴
+      - 税收
+      - 政府预算
+    parent_code: null
+
+  - code: PT004
+    label: 产业政策
+    description: "涉及特定产业发展、产业结构调整、产业规划等方面的政策"
+    keywords:
+      - 产业政策
+      - 产业发展
+      - 产业结构
+      - 产业规划
+      - 产业升级
+      - 产业转型
+      - 产业链
+      - 产业集群
+      - 产业布局
+      - 产业扶持
+    negative_keywords:
+      - 宏观调控
+      - 货币政策
+    parent_code: null
+
+  - code: PT005
+    label: 国际贸易
+    description: "涉及进出口贸易、贸易协定、关税、贸易摩擦等国际贸易领域的政策"
+    keywords:
+      - 国际贸易
+      - 进出口
+      - 关税
+      - 贸易摩擦
+      - 贸易协定
+      - 自贸区
+      - 贸易便利化
+      - 贸易壁垒
+      - 反倾销
+      - 多边贸易
+    negative_keywords:
+      - 国内市场
+      - 内需
+      - 国内消费
+    parent_code: null
+
+  - code: PT006
+    label: 投资
+    description: "涉及固定资产投资、基础设施投资、民间投资等投资领域的政策"
+    keywords:
+      - 投资
+      - 固定资产投资
+      - 基础设施投资
+      - 民间投资
+      - 外商投资
+      - 投资审批
+      - 投资引导
+      - 重大项目
+      - 招商引资
+      - 投资环境
+    negative_keywords:
+      - 证券投资
+      - 理财
+    parent_code: null
+
+  - code: PT007
+    label: 消费
+    description: "涉及居民消费、消费升级、消费刺激、消费市场等消费领域的政策"
+    keywords:
+      - 消费
+      - 居民消费
+      - 消费升级
+      - 消费刺激
+      - 消费市场
+      - 消费环境
+      - 新型消费
+      - 消费券
+      - 内需
+      - 消费结构
+    negative_keywords:
+      - 投资
+      - 出口
+      - 生产
+    parent_code: null
+
+  - code: PT008
+    label: 就业与社会保障
+    description: "涉及就业促进、社会保障、养老、医疗等民生保障领域的政策"
+    keywords:
+      - 就业
+      - 社会保障
+      - 养老
+      - 失业
+      - 社保
+      - 医保
+      - 低保
+      - 灵活就业
+      - 劳动力
+      - 社会保险
+    negative_keywords:
+      - 企业经营
+      - 产业政策
+    parent_code: null
+
+  - code: PT009
+    label: 科技创新
+    description: "涉及科技研发、创新驱动、技术攻关、知识产权等科技创新领域的政策"
+    keywords:
+      - 科技创新
+      - 研发
+      - 技术攻关
+      - 知识产权
+      - 创新驱动
+      - 科技成果转化
+      - 产学研
+      - 关键核心技术
+      - 自主创新
+      - 科技体制改革
+    negative_keywords:
+      - 传统产业
+      - 落后产能
+    parent_code: null
+
+  - code: PT010
+    label: 数字经济
+    description: "涉及数字化转型、数字经济、数据要素、平台经济等数字经济领域的政策"
+    keywords:
+      - 数字经济
+      - 数字化转型
+      - 数据要素
+      - 平台经济
+      - 数字产业
+      - 数字化
+      - 信息化
+      - 大数据
+      - 云计算
+      - 数字基础设施
+    negative_keywords:
+      - 传统制造
+      - 实体经济
+    parent_code: null
+
+  - code: PT011
+    label: 能源
+    description: "涉及能源生产、能源安全、能源结构、电力体制改革等能源领域的政策"
+    keywords:
+      - 能源
+      - 能源安全
+      - 能源结构
+      - 电力
+      - 煤炭
+      - 石油
+      - 天然气
+      - 能源消费
+      - 能源转型
+      - 能源保供
+    negative_keywords:
+      - 金融
+      - 教育
+    parent_code: null
+
+  - code: PT012
+    label: 环境与低碳
+    description: "涉及环境保护、碳达峰碳中和、绿色发展、污染防治等环境领域的政策"
+    keywords:
+      - 环境保护
+      - 碳达峰
+      - 碳中和
+      - 绿色发展
+      - 污染防治
+      - 低碳
+      - 减排
+      - 碳排放
+      - 生态文明
+      - 环保
+    negative_keywords:
+      - 经济增长优先
+      - 产能扩张
+    parent_code: null
+
+  - code: PT013
+    label: 农业与乡村
+    description: "涉及农业发展、乡村振兴、粮食安全、农村改革等农业领域的政策"
+    keywords:
+      - 农业
+      - 乡村振兴
+      - 粮食安全
+      - 农村改革
+      - 农民
+      - 耕地
+      - 种业
+      - 农产品
+      - 三农
+      - 农业现代化
+    negative_keywords:
+      - 工业
+      - 城市
+    parent_code: null
+
+  - code: PT014
+    label: 房地产
+    description: "涉及房地产市场调控、住房保障、土地供应等房地产领域的政策"
+    keywords:
+      - 房地产
+      - 住房
+      - 楼市
+      - 土地供应
+      - 房价
+      - 保障房
+      - 棚改
+      - 房贷
+      - 房地产调控
+      - 租赁住房
+    negative_keywords:
+      - 股市
+      - 债市
+    parent_code: null
+
+  - code: PT015
+    label: 区域发展
+    description: "涉及区域协调发展战略、城市群、经济带、区域合作等区域发展领域的政策"
+    keywords:
+      - 区域发展
+      - 区域协调
+      - 城市群
+      - 经济带
+      - 区域合作
+      - 区域规划
+      - 城镇化
+      - 区域一体化
+      - 乡村振兴
+      - 老少边穷
+    negative_keywords:
+      - 全国统一
+      - 行业政策
+    parent_code: null
+
+  - code: PT016
+    label: 国有企业
+    description: "涉及国有企业改革、国资监管、国企发展等国有企业领域的政策"
+    keywords:
+      - 国有企业
+      - 国企改革
+      - 国资监管
+      - 国资委
+      - 央企
+      - 国企混改
+      - 国有资本
+      - 国企考核
+      - 国企重组
+      - 国企创新
+    negative_keywords:
+      - 民营企业
+      - 外资企业
+    parent_code: null
+
+  - code: PT017
+    label: 民营经济
+    description: "涉及民营经济发展、民营企业支持、营商环境等民营经济领域的政策"
+    keywords:
+      - 民营经济
+      - 民营企业
+      - 民企
+      - 私营经济
+      - 营商环境
+      - 民间投资
+      - 产权保护
+      - 公平竞争
+      - 民企融资
+      - 民营经济发展
+    negative_keywords:
+      - 国有企业
+      - 国资
+    parent_code: null
+
+  - code: PT018
+    label: 资本市场
+    description: "涉及股票市场、债券市场、证券监管、上市公司等资本市场领域的政策"
+    keywords:
+      - 资本市场
+      - 股票市场
+      - 债券市场
+      - 证券监管
+      - 上市公司
+      - IPO
+      - 股权融资
+      - 资本市场改革
+      - 注册制
+      - 投资者保护
+    negative_keywords:
+      - 银行信贷
+      - 货币政策
+    parent_code: null
+
+  - code: PT019
+    label: 银行保险
+    description: "涉及银行业监管、保险业监管、银行改革、保险改革等银行保险领域的政策"
+    keywords:
+      - 银行
+      - 保险
+      - 银保监
+      - 银行业
+      - 保险业
+      - 存款保险
+      - 银行监管
+      - 保险监管
+      - 风险防控
+      - 金融稳定
+    negative_keywords:
+      - 证券
+      - 资本市场
+    parent_code: null
+
+  - code: PT020
+    label: 外汇
+    description: "涉及外汇管理、汇率政策、跨境资金流动、外汇储备等外汇领域的政策"
+    keywords:
+      - 外汇
+      - 汇率
+      - 外汇管理
+      - 跨境资金
+      - 外汇储备
+      - 结售汇
+      - 资本项目
+      - 外汇市场
+      - 人民币国际化
+      - 外汇管制
+    negative_keywords:
+      - 国内财政
+      - 国内税收
+    parent_code: null
+
+  - code: PT021
+    label: 公司治理
+    description: "涉及企业治理结构、信息披露、合规经营、ESG等公司治理领域的政策"
+    keywords:
+      - 公司治理
+      - 治理结构
+      - 信息披露
+      - 合规
+      - ESG
+      - 董事会
+      - 内部控制
+      - 股东权益
+      - 独立董事
+      - 反腐败
+    negative_keywords:
+      - 宏观经济
+      - 产业政策
+    parent_code: null
+
+  - code: PT022
+    label: 市场监管
+    description: "涉及市场秩序、反垄断、反不正当竞争、消费者保护等市场监管领域的政策"
+    keywords:
+      - 市场监管
+      - 反垄断
+      - 反不正当竞争
+      - 消费者保护
+      - 市场秩序
+      - 价格监管
+      - 质量监管
+      - 食品安全
+      - 竞争政策
+      - 平台监管
+    negative_keywords:
+      - 产业扶持
+      - 补贴
+    parent_code: null
+
+  - code: PT023
+    label: 教育
+    description: "涉及教育改革、职业教育、高等教育、人才培养等教育领域的政策"
+    keywords:
+      - 教育
+      - 教育改革
+      - 职业教育
+      - 高等教育
+      - 人才培养
+      - 双减
+      - 教育公平
+      - 产教融合
+      - 学前教育
+      - 终身学习
+    negative_keywords:
+      - 产业政策
+      - 金融监管
+    parent_code: null
+
+  - code: PT024
+    label: 医疗健康
+    description: "涉及医疗改革、公共卫生、药品监管、医保改革等医疗健康领域的政策"
+    keywords:
+      - 医疗
+      - 健康
+      - 医改
+      - 公共卫生
+      - 药品监管
+      - 医保
+      - 集采
+      - 分级诊疗
+      - 医疗服务
+      - 中医药
+    negative_keywords:
+      - 工业政策
+      - 贸易政策
+    parent_code: null
+
+  - code: PT025
+    label: 人口
+    description: "涉及人口政策、生育政策、老龄化应对、人口流动等人口领域的政策"
+    keywords:
+      - 人口
+      - 生育
+      - 老龄化
+      - 人口流动
+      - 人口红利
+      - 三孩
+      - 养老服务
+      - 人口结构
+      - 人才引进
+      - 户籍改革
+    negative_keywords:
+      - 产业升级
+      - 科技创新
+    parent_code: null
+
+  - code: PT026
+    label: 公共安全
+    description: "涉及安全生产、应急管理、防灾减灾、社会稳定等公共安全领域的政策"
+    keywords:
+      - 公共安全
+      - 安全生产
+      - 应急管理
+      - 防灾减灾
+      - 社会稳定
+      - 风险防控
+      - 安全监管
+      - 消防安全
+      - 食品安全
+      - 网络安全
+    negative_keywords:
+      - 经济增长
+      - 产业扶持
+    parent_code: null
+
+  - code: PT027
+    label: 其他
+    description: "不属于以上分类的其他经济政策主题"
+    keywords:
+      - 其他
+      - 综合
+      - 通用
+    negative_keywords: []
+    parent_code: null

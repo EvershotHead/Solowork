@@ -98,4 +98,39 @@ export const api = {
     get: (id: string) => apiFetch<any>(`/entities/${id}`),
     mentions: (id: string) => apiFetch<any>(`/entities/${id}/mentions`),
   },
+
+  // Policy
+  policy: {
+    dashboard: () => apiFetch<any>('/policies/dashboard'),
+    list: (params?: Record<string, string>) => {
+      const query = params ? '?' + new URLSearchParams(params).toString() : '';
+      return apiFetch<any>(`/policies${query}`);
+    },
+    get: (id: string) => apiFetch<any>(`/policies/${id}`),
+    extract: (id: string, data: any) => apiFetch<any>(`/policies/${id}/extract`, { method: 'POST', body: JSON.stringify(data) }),
+    review: (id: string, data: any) => apiFetch<any>(`/policies/${id}/review`, { method: 'PATCH', body: JSON.stringify(data) }),
+    timeline: (params?: Record<string, string>) => {
+      const query = params ? '?' + new URLSearchParams(params).toString() : '';
+      return apiFetch<any>(`/policies/timeline${query}`);
+    },
+    compare: (data: any) => apiFetch<any>('/policies/compare', { method: 'POST', body: JSON.stringify(data) }),
+    export: (data: any) => apiFetch<any>('/policies/export', { method: 'POST', body: JSON.stringify(data) }),
+    taxonomies: (type?: string) => apiFetch<any>(type ? `/policies/taxonomies/${type}` : '/policies/taxonomies'),
+  },
+  policySources: {
+    adapters: () => apiFetch<any>('/policy-sources/adapters'),
+    testAdapter: (name: string) => apiFetch<any>(`/policy-sources/adapters/${name}/test`, { method: 'POST' }),
+    sync: (sourceId: string, data: any) => apiFetch<any>(`/policy-sources/${sourceId}/sync`, { method: 'POST', body: JSON.stringify(data) }),
+  },
+  policySync: {
+    runs: (params?: Record<string, string>) => {
+      const query = params ? '?' + new URLSearchParams(params).toString() : '';
+      return apiFetch<any>(`/policy-sync/runs${query}`);
+    },
+    getRun: (id: string) => apiFetch<any>(`/policy-sync/runs/${id}`),
+    runItems: (id: string, params?: Record<string, string>) => {
+      const query = params ? '?' + new URLSearchParams(params).toString() : '';
+      return apiFetch<any>(`/policy-sync/runs/${id}/items${query}`);
+    },
+  },
 };

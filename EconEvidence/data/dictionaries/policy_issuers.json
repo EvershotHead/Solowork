@@ -1,0 +1,168 @@
+{
+  "dictionary_name": "policy_issuers",
+  "version": "2.0.0",
+  "description": "中国中央政府政策发文机构标准名称字典",
+  "updated_date": "2024-06-01",
+  "issuers": [
+    {
+      "canonical_name": "国务院",
+      "short_name": "国务院",
+      "aliases": ["中华人民共和国国务院", "中央人民政府"],
+      "issuer_type": "government",
+      "administrative_level": "central",
+      "document_number_prefix": "国发"
+    },
+    {
+      "canonical_name": "国务院办公厅",
+      "short_name": "国办",
+      "aliases": ["国办", "国务院办公室"],
+      "issuer_type": "government_office",
+      "administrative_level": "central",
+      "document_number_prefix": "国办发"
+    },
+    {
+      "canonical_name": "国家发展和改革委员会",
+      "short_name": "国家发改委",
+      "aliases": ["国家发改委", "发改委", "国家计委", "国家发展计划委员会"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "发改"
+    },
+    {
+      "canonical_name": "财政部",
+      "short_name": "财政部",
+      "aliases": ["国家财政部", "中华人民共和国财政部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "财"
+    },
+    {
+      "canonical_name": "中国人民银行",
+      "short_name": "央行",
+      "aliases": ["央行", "人民银行", "PBOC", "中央银行"],
+      "issuer_type": "central_bank",
+      "administrative_level": "central",
+      "document_number_prefix": "银发"
+    },
+    {
+      "canonical_name": "商务部",
+      "short_name": "商务部",
+      "aliases": ["国家商务部", "中华人民共和国商务部", "对外贸易经济合作部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "商"
+    },
+    {
+      "canonical_name": "工业和信息化部",
+      "short_name": "工信部",
+      "aliases": ["工信部", "信息产业部", "国家经贸委"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "工信部"
+    },
+    {
+      "canonical_name": "科学技术部",
+      "short_name": "科技部",
+      "aliases": ["科技部", "国家科委", "国家科学技术委员会"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "国科发"
+    },
+    {
+      "canonical_name": "海关总署",
+      "short_name": "海关总署",
+      "aliases": ["海关", "中国海关", "中华人民共和国海关总署"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "署"
+    },
+    {
+      "canonical_name": "中国证券监督管理委员会",
+      "short_name": "证监会",
+      "aliases": ["证监会", "中国证监会", "CSRC"],
+      "issuer_type": "regulatory_commission",
+      "administrative_level": "central",
+      "document_number_prefix": "证监"
+    },
+    {
+      "canonical_name": "中国银行保险监督管理委员会",
+      "short_name": "银保监会",
+      "aliases": ["银保监会", "CBIRC", "中国银保监会"],
+      "issuer_type": "regulatory_commission",
+      "administrative_level": "central",
+      "document_number_prefix": "银保监"
+    },
+    {
+      "canonical_name": "国家统计局",
+      "short_name": "统计局",
+      "aliases": ["统计局", "国家统计", "中华人民共和国国家统计局"],
+      "issuer_type": "bureau",
+      "administrative_level": "central",
+      "document_number_prefix": "统"
+    },
+    {
+      "canonical_name": "住房和城乡建设部",
+      "short_name": "住建部",
+      "aliases": ["住建部", "建设部", "城乡建设部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "建"
+    },
+    {
+      "canonical_name": "交通运输部",
+      "short_name": "交通部",
+      "aliases": ["交通部", "交通运输部", "铁道部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "交"
+    },
+    {
+      "canonical_name": "农业农村部",
+      "short_name": "农业农村部",
+      "aliases": ["农业部", "农业农村部", "中华人民共和国农业农村部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "农"
+    },
+    {
+      "canonical_name": "教育部",
+      "short_name": "教育部",
+      "aliases": ["国家教育部", "中华人民共和国教育部", "国家教委"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "教"
+    },
+    {
+      "canonical_name": "国家卫生健康委员会",
+      "short_name": "卫健委",
+      "aliases": ["卫健委", "国家卫健委", "卫生部", "国家卫生计生委"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "卫"
+    },
+    {
+      "canonical_name": "生态环境部",
+      "short_name": "生态环境部",
+      "aliases": ["环保部", "环境保护部", "国家环保总局", "生态环境部"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "环"
+    },
+    {
+      "canonical_name": "自然资源部",
+      "short_name": "自然资源部",
+      "aliases": ["国土资源部", "自然资源部", "国家土地局"],
+      "issuer_type": "ministry",
+      "administrative_level": "central",
+      "document_number_prefix": "自然"
+    },
+    {
+      "canonical_name": "国家市场监督管理总局",
+      "short_name": "市场监管总局",
+      "aliases": ["市场监管总局", "市场监管", "国家市场监管总局", "工商总局", "质检总局"],
+      "issuer_type": "bureau",
+      "administrative_level": "central",
+      "document_number_prefix": "国市监"
+    }
+  ]
+}

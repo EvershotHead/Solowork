@@ -1,0 +1,12 @@
+{
+  "adapter_name": "pboc",
+  "base_url": "https://www.example-pboc.cn/zhengcehuobisi",
+  "items": [
+    {
+      "external_id": "pboc_001",
+      "title": "关于调整金融机构存款准备金率的通知",
+      "detail_file": "detail_001.html",
+      "publish_date": "2024-04-10"
+    }
+  ]
+}

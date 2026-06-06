@@ -10,6 +10,12 @@ import {
   Search,
   Network,
   Settings,
+  Scale,
+  FileCheck,
+  Clock,
+  GitCompareArrows,
+  Database,
+  RefreshCw,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -21,6 +27,15 @@ const navItems = [
   { href: "/search", label: "搜索", icon: Search },
   { href: "/entities", label: "实体", icon: Network },
   { href: "/settings", label: "设置", icon: Settings },
+]
+
+const policyNavItems = [
+  { href: "/policies", label: "政策仪表盘", icon: Scale },
+  { href: "/policies/library", label: "政策库", icon: FileCheck },
+  { href: "/policies/timeline", label: "时间线", icon: Clock },
+  { href: "/policies/compare", label: "政策对比", icon: GitCompareArrows },
+  { href: "/policy-sources", label: "政策来源", icon: Database },
+  { href: "/policy-sync", label: "同步历史", icon: RefreshCw },
 ]
 
 export function Sidebar() {
@@ -42,6 +57,28 @@ export function Sidebar() {
             item.href === "/"
               ? pathname === "/"
               : pathname.startsWith(item.href)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              )}
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          )
+        })}
+
+        <div className="mt-3 mb-1 px-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">政策智能</p>
+        </div>
+        {policyNavItems.map((item) => {
+          const isActive = pathname.startsWith(item.href)
           return (
             <Link
               key={item.href}

@@ -54,6 +54,48 @@ from app.schemas.source import (
     SourceTestResult,
     SourceUpdate,
 )
+from app.schemas.policy import (
+    ManualReviewStatus,
+    PolicyAttachmentResponse,
+    PolicyClassificationResponse,
+    PolicyDashboardResponse,
+    PolicyDetailResponse,
+    PolicyDocumentType,
+    PolicyExtractRequest,
+    PolicyIntensityResponse,
+    PolicyIssuerLinkResponse,
+    PolicyIssuerResponse,
+    PolicyLegalLevel,
+    PolicyListQuery,
+    PolicyListResponse,
+    PolicyOrientation,
+    PolicyProfileResponse,
+    PolicyRelationResponse,
+    PolicyReviewRequest,
+    PolicyTimelineEvent,
+    PolicyTimelineResponse,
+    PolicyValidityStatus,
+)
+from app.schemas.policy_source import (
+    AdapterInfo,
+    DiscoveredItemResponse,
+    SyncRequest,
+    SyncRunResponse,
+)
+from app.schemas.policy_classification import (
+    ClassificationResult,
+    TaxonomyNode,
+    TaxonomyResponse,
+)
+from app.schemas.policy_comparison import (
+    ComparisonRequest,
+    ComparisonResponse,
+    DiffSection,
+)
+from app.schemas.policy_export import (
+    PolicyExportRequest,
+    PolicyExportResponse,
+)
 
 __all__ = [
     # common
@@ -103,4 +145,41 @@ __all__ = [
     "SourceResponse",
     "SourceTestResult",
     "SourceUpdate",
+    # policy
+    "ManualReviewStatus",
+    "PolicyAttachmentResponse",
+    "PolicyClassificationResponse",
+    "PolicyDashboardResponse",
+    "PolicyDetailResponse",
+    "PolicyDocumentType",
+    "PolicyExtractRequest",
+    "PolicyIntensityResponse",
+    "PolicyIssuerLinkResponse",
+    "PolicyIssuerResponse",
+    "PolicyLegalLevel",
+    "PolicyListQuery",
+    "PolicyListResponse",
+    "PolicyOrientation",
+    "PolicyProfileResponse",
+    "PolicyRelationResponse",
+    "PolicyReviewRequest",
+    "PolicyTimelineEvent",
+    "PolicyTimelineResponse",
+    "PolicyValidityStatus",
+    # policy_source
+    "AdapterInfo",
+    "DiscoveredItemResponse",
+    "SyncRequest",
+    "SyncRunResponse",
+    # policy_classification
+    "ClassificationResult",
+    "TaxonomyNode",
+    "TaxonomyResponse",
+    # policy_comparison
+    "ComparisonRequest",
+    "ComparisonResponse",
+    "DiffSection",
+    # policy_export
+    "PolicyExportRequest",
+    "PolicyExportResponse",
 ]
