@@ -1,0 +1,18 @@
+{
+  "description": "国家和地区词典",
+  "entries": [
+    {"name": "中国", "entity_type": "country", "normalized_name": "中国", "aliases": ["中华人民共和国", "China"]},
+    {"name": "美国", "entity_type": "country", "normalized_name": "美国", "aliases": ["美利坚合众国", "United States", "USA"]},
+    {"name": "日本", "entity_type": "country", "normalized_name": "日本", "aliases": ["Japan"]},
+    {"name": "德国", "entity_type": "country", "normalized_name": "德国", "aliases": ["德意志联邦共和国", "Germany"]},
+    {"name": "英国", "entity_type": "country", "normalized_name": "英国", "aliases": ["大不列颠及北爱尔兰联合王国", "United Kingdom", "UK"]},
+    {"name": "法国", "entity_type": "country", "normalized_name": "法国", "aliases": ["France"]},
+    {"name": "韩国", "entity_type": "country", "normalized_name": "韩国", "aliases": ["大韩民国", "South Korea"]},
+    {"name": "印度", "entity_type": "country", "normalized_name": "印度", "aliases": ["India"]},
+    {"name": "巴西", "entity_type": "country", "normalized_name": "巴西", "aliases": ["Brazil"]},
+    {"name": "俄罗斯", "entity_type": "country", "normalized_name": "俄罗斯", "aliases": ["俄罗斯联邦", "Russia"]},
+    {"name": "欧盟", "entity_type": "region", "normalized_name": "欧盟", "aliases": ["欧洲联盟", "EU", "European Union"]},
+    {"name": "东盟", "entity_type": "region", "normalized_name": "东盟", "aliases": ["东南亚国家联盟", "ASEAN"]},
+    {"name": "亚太地区", "entity_type": "region", "normalized_name": "亚太地区", "aliases": ["亚太", "Asia-Pacific"]}
+  ]
+}

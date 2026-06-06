@@ -1,0 +1,54 @@
+{
+  "sources": [
+    {
+      "name": "user_upload",
+      "display_name": "用户上传",
+      "source_type": "user_upload",
+      "acquisition_method": "manual_upload",
+      "access_level": "user_owned",
+      "fulltext_policy": "user_owned_fulltext",
+      "redistribution_policy": "internal_use_only",
+      "enabled": true
+    },
+    {
+      "name": "manual_url_import",
+      "display_name": "手动URL导入",
+      "source_type": "other",
+      "acquisition_method": "url_import",
+      "access_level": "public",
+      "fulltext_policy": "temporary_processing",
+      "redistribution_policy": "metadata_only",
+      "enabled": true
+    },
+    {
+      "name": "sample_policy_source",
+      "display_name": "示例政策来源",
+      "source_type": "government",
+      "acquisition_method": "sample",
+      "access_level": "public",
+      "fulltext_policy": "public_fulltext",
+      "redistribution_policy": "allowed",
+      "enabled": true
+    },
+    {
+      "name": "sample_corporate_source",
+      "display_name": "示例公司披露来源",
+      "source_type": "company",
+      "acquisition_method": "sample",
+      "access_level": "public",
+      "fulltext_policy": "public_fulltext",
+      "redistribution_policy": "allowed",
+      "enabled": true
+    },
+    {
+      "name": "sample_academic_source",
+      "display_name": "示例学术来源",
+      "source_type": "academic",
+      "acquisition_method": "sample",
+      "access_level": "open_access",
+      "fulltext_policy": "open_access_fulltext",
+      "redistribution_policy": "allowed",
+      "enabled": true
+    }
+  ]
+}

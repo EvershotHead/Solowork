@@ -1,0 +1,104 @@
+{
+  "description": "示例文档中的虚构实体",
+  "entries": [
+    {
+      "name": "华远先进制造集团股份有限公司",
+      "entity_type": "company",
+      "normalized_name": "华远先进制造集团",
+      "aliases": [
+        "华远制造",
+        "华远集团"
+      ]
+    },
+    {
+      "name": "国家先进制造发展委员会",
+      "entity_type": "government_agency",
+      "normalized_name": "国家先进制造发展委员会",
+      "aliases": [
+        "先进制造委"
+      ]
+    },
+    {
+      "name": "长三角地区",
+      "entity_type": "region",
+      "normalized_name": "长三角地区",
+      "aliases": [
+        "长三角"
+      ]
+    },
+    {
+      "name": "珠三角地区",
+      "entity_type": "region",
+      "normalized_name": "珠三角地区",
+      "aliases": [
+        "珠三角"
+      ]
+    },
+    {
+      "name": "新能源汽车",
+      "entity_type": "industry",
+      "normalized_name": "新能源汽车",
+      "aliases": [
+        "NEV"
+      ]
+    },
+    {
+      "name": "先进制造业",
+      "entity_type": "industry",
+      "normalized_name": "先进制造业",
+      "aliases": [
+        "Advanced Manufacturing"
+      ]
+    },
+    {
+      "name": "半导体",
+      "entity_type": "industry",
+      "normalized_name": "半导体",
+      "aliases": [
+        "Semiconductor",
+        "芯片"
+      ]
+    },
+    {
+      "name": "人工智能",
+      "entity_type": "industry",
+      "normalized_name": "人工智能",
+      "aliases": [
+        "AI",
+        "Artificial Intelligence"
+      ]
+    },
+    {
+      "name": "高端装备",
+      "entity_type": "industry",
+      "normalized_name": "高端装备",
+      "aliases": [
+        "High-end Equipment"
+      ]
+    },
+    {
+      "name": "数字化转型",
+      "entity_type": "academic_concept",
+      "normalized_name": "数字化转型",
+      "aliases": [
+        "Digital Transformation"
+      ]
+    },
+    {
+      "name": "产业政策",
+      "entity_type": "academic_concept",
+      "normalized_name": "产业政策",
+      "aliases": [
+        "Industrial Policy"
+      ]
+    },
+    {
+      "name": "供应链",
+      "entity_type": "academic_concept",
+      "normalized_name": "供应链",
+      "aliases": [
+        "Supply Chain"
+      ]
+    }
+  ]
+}

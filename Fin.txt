@@ -1,0 +1,3213 @@
+# EconEvidence Phase 1 开发任务书
+
+## 工程底座、证据数据模型与多来源文档导入 MVP
+
+你现在要从零开始开发一个新的独立项目：
+
+# EconEvidence
+
+中文名称：
+
+> 经济政策与商业证据研究平台
+
+EconEvidence 是一个面向经济学、金融学、国际贸易、工商管理、公共政策和学术研究的私有证据智能平台。
+
+它的目标不是替代 Wind、Choice、同花顺、知网或商业新闻数据库，也不是建立一个未经授权的全文聚合平台。
+
+它的核心职责是：
+
+```text
+接入用户有权访问的公开资料和私有文件
+→ 保存原始材料与来源信息
+→ 解析文档结构
+→ 提取章节、表格、实体、事件和证据片段
+→ 建立可追溯的研究证据链
+→ 提供检索、比较、问答和研究工作台
+→ 将结构化结果传递给 FinResearchOS 进行定量分析
+```
+
+当前项目为独立仓库，不要直接写入 FinResearchOS。
+
+后续通过：
+
+```text
+REST API
+Webhook
+MCP Server
+JSON / CSV 导出
+```
+
+与 FinResearchOS 集成。
+
+---
+
+# 一、项目长期阶段规划
+
+整个 EconEvidence 项目暂定分为 10 个阶段。
+
+## Phase 1：工程底座、证据数据模型与文档导入 MVP
+
+本阶段完成：
+
+* 后端和前端工程骨架
+* Source Registry
+* Document Library
+* 用户文件上传
+* URL 导入
+* 文档解析
+* 文档版本和内容指纹
+* Evidence Span
+* Provenance
+* 基础全文检索
+* 基础实体识别
+* Sample 数据
+* Docker Compose
+* 测试和文档
+
+## Phase 2：Policy Intelligence 政策智能
+
+计划完成：
+
+* 国务院及重点部委政策来源适配器
+* 政策发文机构识别
+* 文号识别
+* 发布日期、生效日期和失效日期
+* 政策工具分类
+* 产业、地区、主题映射
+* 政策版本比较
+* 政策时间线
+* 政策强度和政策方向研究标签
+
+## Phase 3：Corporate Disclosure Intelligence 上市公司披露智能
+
+计划完成：
+
+* 交易所和公开披露来源
+* 年报、公告、问询函和招股书
+* 公告事件抽取
+* 年报章节识别
+* 管理层讨论与分析
+* 风险因素变化
+* 公司战略变化
+* 重大事项时间线
+* 财务表格与关键经营指标抽取
+
+## Phase 4：Academic Evidence 学术证据系统
+
+计划完成：
+
+* OpenAlex
+* Crossref
+* Semantic Scholar
+* arXiv
+* Unpaywall
+* BibTeX / RIS 导入
+* 用户合法下载论文导入
+* 引文网络
+* 文献矩阵
+* 研究方法、数据、样本、结论和局限提取
+* 系统综述工作流
+
+## Phase 5：Entity Resolution 与知识图谱
+
+计划完成：
+
+* 公司、机构、人物、政策、行业、地区、产品统一实体
+* 股票代码和公司名称映射
+* 别名与简称
+* 实体消歧
+* 关系抽取
+* 时间关系
+* 图数据库或关系图谱抽象
+* 图谱可视化
+
+## Phase 6：Claim–Evidence Graph 观点与证据图谱
+
+计划完成：
+
+* Claim
+* Evidence
+* Support
+* Contradiction
+* Uncertainty
+* 时间有效性
+* 模型生成结论
+* 人工审核
+* 冲突证据识别
+* 结论置信度
+* 研究审计链
+
+## Phase 7：Advanced Retrieval 与跨文档研究
+
+计划完成：
+
+* 混合检索
+* 语义检索
+* 多文档问答
+* 跨来源比较
+* 时间线问答
+* 表格问答
+* 引用级回答
+* 长报告生成
+* Research Workspace
+
+## Phase 8：FinResearchOS Integration
+
+计划完成：
+
+* 政策事件输出到 EventLab
+* 文本因子输出到 FactorLab
+* 宏观政策信号输出到 MacroLab
+* 公司风险事件输出到 PortfolioLab
+* 研究事件和信号输出到 BacktestLab
+* 证据摘要输出到 AICopilot
+* MCP Server
+
+## Phase 9：Automation、Governance 与 Production Hardening
+
+计划完成：
+
+* 定时更新
+* 增量采集
+* 任务队列
+* 失败重试
+* 数据质量监控
+* 内容访问权限
+* 审计日志
+* Secret 管理
+* 备份恢复
+* 可观测性
+* 生产部署
+
+## Phase 10：Final QA、Demo 与作品集包装
+
+计划完成：
+
+* 完整 Demo
+* 最终 QA
+* 文档
+* 架构图
+* GitHub 展示
+* 用户手册
+* 部署手册
+* 项目展示材料
+
+当前只开发 **Phase 1**。
+
+不要提前实现后续阶段中的复杂政策本体、完整公司公告采集、完整学术引文图谱或高级 Agent 系统。
+
+但数据模型和接口必须为后续扩展预留。
+
+---
+
+# 二、Phase 1 核心目标
+
+本阶段必须完成一个真正可运行的 EconEvidence MVP。
+
+最低验收标准：
+
+1. 有完整后端工程。
+2. 有完整前端工程。
+3. 有 PostgreSQL 数据库。
+4. 有数据库迁移。
+5. 有 Docker Compose。
+6. 支持用户上传 PDF、Markdown、TXT、HTML 和 CSV。
+7. 支持输入公开 URL 导入网页。
+8. 支持登记数据来源 Source。
+9. 支持保存原始文件。
+10. 支持保存解析后的文档。
+11. 支持文档内容指纹和去重。
+12. 支持文档版本。
+13. 支持文档章节和文本块。
+14. 支持证据片段 Evidence Span。
+15. 支持来源和解析过程 Provenance。
+16. 支持基础实体识别。
+17. 支持关键词全文检索。
+18. 支持基础语义检索 fallback。
+19. 支持文档详情页。
+20. 支持原文片段定位。
+21. 支持 Sample 数据。
+22. 没有外部 API key 时也能完整运行。
+23. 有测试。
+24. 有 README 和架构文档。
+25. 所有数据获取方式符合合法、公开和用户授权原则。
+
+---
+
+# 三、技术栈要求
+
+除非当前环境有明确限制，建议采用以下技术栈。
+
+## 后端
+
+```text
+Python 3.11+
+FastAPI
+Pydantic v2
+SQLAlchemy 2.x
+Alembic
+PostgreSQL
+psycopg
+Pandas
+NumPy
+PyMuPDF
+BeautifulSoup4
+lxml
+httpx
+python-multipart
+scikit-learn
+```
+
+可选：
+
+```text
+pgvector
+Redis
+Celery / RQ
+MinIO
+```
+
+Phase 1 不强制引入 Celery、Redis 和 MinIO。
+
+默认优先使用：
+
+```text
+FastAPI 同步/异步后台任务
+PostgreSQL
+本地文件存储
+TF-IDF 语义检索 fallback
+```
+
+## 前端
+
+```text
+Next.js
+TypeScript
+App Router
+Tailwind CSS
+shadcn/ui 或项目自有组件体系
+TanStack Query
+React Hook Form
+Zod
+```
+
+图表如果需要，使用：
+
+```text
+ECharts
+```
+
+Phase 1 不要引入多个图表库。
+
+## 部署
+
+```text
+Docker
+Docker Compose
+PostgreSQL
+Backend
+Frontend
+```
+
+## 开发环境
+
+项目必须兼容：
+
+```text
+Linux 云服务器
+Windows 11 本地开发
+Docker Desktop
+```
+
+---
+
+# 四、建议项目目录
+
+请根据最佳实践创建项目。
+
+建议目录：
+
+```text
+EconEvidence/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── router.py
+│   │   │       └── endpoints/
+│   │   │           ├── health.py
+│   │   │           ├── sources.py
+│   │   │           ├── documents.py
+│   │   │           ├── ingestion.py
+│   │   │           ├── search.py
+│   │   │           ├── entities.py
+│   │   │           ├── evidence.py
+│   │   │           └── settings.py
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── database.py
+│   │   │   ├── logging.py
+│   │   │   ├── exceptions.py
+│   │   │   ├── security.py
+│   │   │   └── ids.py
+│   │   ├── models/
+│   │   │   ├── source.py
+│   │   │   ├── document.py
+│   │   │   ├── ingestion.py
+│   │   │   ├── evidence.py
+│   │   │   ├── entity.py
+│   │   │   └── search.py
+│   │   ├── schemas/
+│   │   │   ├── source.py
+│   │   │   ├── document.py
+│   │   │   ├── ingestion.py
+│   │   │   ├── evidence.py
+│   │   │   ├── entity.py
+│   │   │   └── search.py
+│   │   ├── services/
+│   │   │   ├── sources/
+│   │   │   │   ├── registry.py
+│   │   │   │   ├── policies.py
+│   │   │   │   └── validators.py
+│   │   │   ├── ingestion/
+│   │   │   │   ├── pipeline.py
+│   │   │   │   ├── file_ingestor.py
+│   │   │   │   ├── url_ingestor.py
+│   │   │   │   ├── deduplicator.py
+│   │   │   │   ├── version_service.py
+│   │   │   │   └── storage.py
+│   │   │   ├── parsers/
+│   │   │   │   ├── base.py
+│   │   │   │   ├── pdf_parser.py
+│   │   │   │   ├── markdown_parser.py
+│   │   │   │   ├── text_parser.py
+│   │   │   │   ├── html_parser.py
+│   │   │   │   └── csv_parser.py
+│   │   │   ├── chunking/
+│   │   │   │   ├── section_splitter.py
+│   │   │   │   └── text_chunker.py
+│   │   │   ├── evidence/
+│   │   │   │   ├── evidence_service.py
+│   │   │   │   └── citation_service.py
+│   │   │   ├── entities/
+│   │   │   │   ├── entity_extractor.py
+│   │   │   │   ├── normalization.py
+│   │   │   │   └── dictionary.py
+│   │   │   ├── search/
+│   │   │   │   ├── keyword_search.py
+│   │   │   │   ├── semantic_search.py
+│   │   │   │   ├── hybrid_search.py
+│   │   │   │   └── index_service.py
+│   │   │   └── provenance/
+│   │   │       └── provenance_service.py
+│   │   ├── repositories/
+│   │   │   ├── source_repository.py
+│   │   │   ├── document_repository.py
+│   │   │   ├── ingestion_repository.py
+│   │   │   ├── evidence_repository.py
+│   │   │   └── entity_repository.py
+│   │   ├── tests/
+│   │   │   ├── test_sources.py
+│   │   │   ├── test_ingestion.py
+│   │   │   ├── test_parsers.py
+│   │   │   ├── test_documents.py
+│   │   │   ├── test_evidence.py
+│   │   │   ├── test_entities.py
+│   │   │   ├── test_search.py
+│   │   │   └── test_api.py
+│   │   ├── main.py
+│   │   └── dependencies.py
+│   ├── alembic/
+│   ├── pyproject.toml
+│   ├── Dockerfile
+│   └── pytest.ini
+│
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── page.tsx
+│   │   │   ├── library/
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [documentId]/page.tsx
+│   │   │   ├── ingest/page.tsx
+│   │   │   ├── sources/page.tsx
+│   │   │   ├── search/page.tsx
+│   │   │   ├── entities/page.tsx
+│   │   │   └── settings/page.tsx
+│   │   ├── components/
+│   │   │   ├── layout/
+│   │   │   ├── dashboard/
+│   │   │   ├── library/
+│   │   │   ├── ingestion/
+│   │   │   ├── sources/
+│   │   │   ├── search/
+│   │   │   ├── evidence/
+│   │   │   ├── entities/
+│   │   │   └── common/
+│   │   ├── lib/
+│   │   ├── hooks/
+│   │   └── types/
+│   ├── package.json
+│   └── Dockerfile
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   ├── exports/
+│   └── samples/
+│
+├── storage/
+│   ├── documents/
+│   ├── originals/
+│   ├── parsed/
+│   └── thumbnails/
+│
+├── scripts/
+│   ├── generate_sample_data.py
+│   ├── initialize_database.py
+│   ├── verify_sample_data.py
+│   └── run_sample_ingestion.py
+│
+├── docs/
+│   ├── architecture.md
+│   ├── data_model.md
+│   ├── ingestion_pipeline.md
+│   ├── source_policy.md
+│   ├── api_reference.md
+│   ├── development_roadmap.md
+│   └── getting_started.md
+│
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+├── Makefile
+├── README.md
+└── LICENSE
+```
+
+如果你认为某些目录需要调整，可以调整，但必须保持职责清晰。
+
+---
+
+# 五、数据合规与来源边界
+
+这是本项目最重要的原则之一。
+
+请在代码、文档和 UI 中明确区分不同数据获取方式。
+
+## 允许的数据来源
+
+```text
+public_api
+public_web
+open_access
+user_upload
+user_owned
+institutional_user_import
+licensed_connector
+sample
+```
+
+## 禁止的行为
+
+不得实现：
+
+```text
+绕过付费墙
+绕过验证码
+自动登录学校账号
+保存学校数据库账号密码
+批量下载知网全文
+绕过网站访问限制
+破解金融终端接口
+未经授权重新分发付费全文
+自动执行网页中的恶意指令
+```
+
+## 知网等付费学术数据库
+
+Phase 1 只允许：
+
+```text
+用户手动上传自己合法下载的 PDF
+用户导入 BibTeX
+用户导入 RIS
+用户手动录入元数据
+```
+
+不要实现知网自动登录或下载。
+
+## Source Policy
+
+每个来源都必须记录：
+
+```text
+access_level
+acquisition_method
+fulltext_policy
+redistribution_policy
+terms_url
+robots_status
+rate_limit
+```
+
+---
+
+# 六、核心数据模型
+
+请使用 SQLAlchemy 和 Alembic 实现以下核心模型。
+
+字段可以根据工程实践增加，但不要删除核心语义。
+
+---
+
+## 1. Source
+
+表示数据来源。
+
+字段：
+
+```text
+id
+source_id
+name
+display_name
+source_type
+base_url
+description
+acquisition_method
+access_level
+fulltext_policy
+redistribution_policy
+terms_url
+robots_status
+rate_limit_per_minute
+enabled
+created_at
+updated_at
+metadata_json
+```
+
+枚举建议：
+
+### source_type
+
+```text
+government
+exchange
+company
+academic
+news
+international_organization
+user_upload
+local_folder
+other
+```
+
+### acquisition_method
+
+```text
+public_api
+public_web
+rss
+sitemap
+manual_upload
+url_import
+licensed_api
+local_import
+sample
+```
+
+### access_level
+
+```text
+public
+open_access
+user_owned
+institutional_access
+licensed
+metadata_only
+restricted
+```
+
+### fulltext_policy
+
+```text
+public_fulltext
+open_access_fulltext
+user_owned_fulltext
+metadata_only
+temporary_processing
+do_not_store
+```
+
+### redistribution_policy
+
+```text
+allowed
+metadata_only
+internal_use_only
+do_not_redistribute
+unknown
+```
+
+---
+
+## 2. Document
+
+表示逻辑文档。
+
+字段：
+
+```text
+id
+document_id
+source_id
+canonical_title
+document_type
+language
+issuer
+authors_json
+publish_date
+effective_date
+expiry_date
+document_number
+source_url
+canonical_url
+current_version_id
+access_policy
+content_status
+processing_status
+is_sample
+created_at
+updated_at
+metadata_json
+```
+
+document_type 建议：
+
+```text
+policy
+regulation
+annual_report
+company_announcement
+prospectus
+academic_paper
+news
+research_report
+meeting_minutes
+webpage
+dataset
+user_note
+other
+```
+
+content_status：
+
+```text
+metadata_only
+fulltext_available
+partially_parsed
+parsed
+failed
+restricted
+```
+
+processing_status：
+
+```text
+pending
+downloading
+parsing
+chunking
+indexing
+completed
+failed
+```
+
+---
+
+## 3. DocumentVersion
+
+用于保存同一文档的不同版本。
+
+字段：
+
+```text
+id
+version_id
+document_id
+version_number
+content_hash
+file_hash
+mime_type
+file_name
+file_path
+raw_text_path
+parsed_json_path
+source_url
+retrieved_at
+published_at
+parser_name
+parser_version
+page_count
+word_count
+character_count
+is_current
+created_at
+metadata_json
+```
+
+要求：
+
+* 同一文档内容变化时生成新版本。
+* content_hash 相同则不重复生成。
+* 保留历史版本。
+* Phase 1 不要求做复杂 diff UI，但要保留数据能力。
+
+---
+
+## 4. DocumentSection
+
+字段：
+
+```text
+id
+section_id
+document_id
+version_id
+parent_section_id
+title
+section_type
+level
+order_index
+page_start
+page_end
+text_content
+content_hash
+metadata_json
+```
+
+section_type：
+
+```text
+title
+abstract
+introduction
+policy_body
+management_discussion
+risk_factors
+financial_statement
+conclusion
+references
+appendix
+table_section
+unknown
+```
+
+Phase 1 只需基础识别，不要求所有类型准确。
+
+---
+
+## 5. DocumentChunk
+
+字段：
+
+```text
+id
+chunk_id
+document_id
+version_id
+section_id
+chunk_index
+text_content
+token_estimate
+page_start
+page_end
+char_start
+char_end
+content_hash
+search_vector
+embedding_json
+created_at
+metadata_json
+```
+
+默认：
+
+```text
+chunk_size = 800 至 1200 字符
+chunk_overlap = 100 至 200 字符
+```
+
+必须尽量避免跨章节切分。
+
+---
+
+## 6. EvidenceSpan
+
+这是系统核心对象。
+
+字段：
+
+```text
+id
+evidence_id
+document_id
+version_id
+section_id
+chunk_id
+page_number
+page_start
+page_end
+char_start
+char_end
+quoted_text
+context_before
+context_after
+evidence_type
+extraction_method
+confidence
+verified
+created_by
+created_at
+metadata_json
+```
+
+evidence_type：
+
+```text
+manual_selection
+search_result
+entity_mention
+extracted_fact
+table_cell
+model_generated
+other
+```
+
+extraction_method：
+
+```text
+manual
+parser
+rule
+dictionary
+model
+imported
+```
+
+---
+
+## 7. ProvenanceRecord
+
+字段：
+
+```text
+id
+provenance_id
+resource_type
+resource_id
+source_id
+source_url
+acquired_by
+acquired_at
+parser_name
+parser_version
+model_name
+prompt_version
+input_hash
+output_hash
+parent_resource_id
+operation
+created_at
+metadata_json
+```
+
+要求：
+
+* DocumentVersion 必须有 provenance。
+* EvidenceSpan 必须能够追溯到 DocumentVersion。
+* 解析、切块、实体识别应记录版本信息。
+
+---
+
+## 8. Entity
+
+Phase 1 先做基础实体，不做完整知识图谱。
+
+字段：
+
+```text
+id
+entity_id
+canonical_name
+entity_type
+language
+description
+external_ids_json
+aliases_json
+normalized_name
+created_at
+updated_at
+metadata_json
+```
+
+entity_type：
+
+```text
+company
+organization
+government_agency
+person
+country
+region
+industry
+product
+policy
+academic_concept
+financial_instrument
+other
+```
+
+---
+
+## 9. EntityMention
+
+字段：
+
+```text
+id
+mention_id
+entity_id
+document_id
+version_id
+section_id
+chunk_id
+evidence_id
+mention_text
+normalized_text
+char_start
+char_end
+page_number
+confidence
+extraction_method
+created_at
+metadata_json
+```
+
+---
+
+## 10. IngestionJob
+
+字段：
+
+```text
+id
+job_id
+job_type
+status
+source_id
+input_type
+input_reference
+started_at
+completed_at
+current_step
+progress
+result_document_id
+result_version_id
+error_message
+warnings_json
+created_at
+updated_at
+metadata_json
+```
+
+job_type：
+
+```text
+file_upload
+url_import
+sample_import
+metadata_import
+```
+
+status：
+
+```text
+pending
+running
+success
+partial_success
+failed
+cancelled
+```
+
+---
+
+# 七、文件存储设计
+
+Phase 1 默认使用本地文件系统。
+
+通过环境变量配置：
+
+```text
+STORAGE_ROOT=./storage
+```
+
+目录建议：
+
+```text
+storage/
+├── originals/
+│   └── <document_id>/<version_id>/<original_file>
+├── parsed/
+│   └── <document_id>/<version_id>/document.json
+├── text/
+│   └── <document_id>/<version_id>/content.txt
+└── temp/
+```
+
+要求：
+
+1. 文件名必须 sanitize。
+2. 禁止路径穿越。
+3. 不信任用户原始文件名。
+4. 保存 SHA-256。
+5. 上传大小有限制。
+6. 扩展名和 MIME 类型都要检查。
+7. 不执行上传文件。
+8. 所有文件路径通过 StorageService 管理。
+9. 后续可以替换成 MinIO 或 S3。
+
+环境变量：
+
+```text
+MAX_UPLOAD_SIZE_MB=100
+ALLOWED_UPLOAD_EXTENSIONS=.pdf,.md,.txt,.html,.htm,.csv
+```
+
+---
+
+# 八、文档解析器设计
+
+定义统一 BaseDocumentParser。
+
+```python
+class BaseDocumentParser(ABC):
+    parser_name: str
+    parser_version: str
+    supported_mime_types: list[str]
+    supported_extensions: list[str]
+
+    @abstractmethod
+    def parse(self, file_path: Path, metadata: dict | None = None) -> ParsedDocument:
+        ...
+```
+
+ParsedDocument 建议结构：
+
+```python
+class ParsedDocument(BaseModel):
+    title: str | None
+    language: str | None
+    text: str
+    sections: list[ParsedSection]
+    pages: list[ParsedPage]
+    tables: list[ParsedTable]
+    metadata: dict
+    warnings: list[str]
+```
+
+---
+
+## 1. PDFParser
+
+使用 PyMuPDF。
+
+Phase 1 支持：
+
+* 提取页数。
+* 按页提取文本。
+* 保留页码。
+* 尝试识别标题。
+* 尝试识别基础章节。
+* 保存 page_text。
+* 识别空白页。
+* 检测扫描型 PDF。
+
+如果 PDF 基本文本为空：
+
+```text
+status = partial_success
+warning = PDF appears to be scanned; OCR is not enabled in Phase 1.
+```
+
+Phase 1 不强制 OCR。
+
+但要预留：
+
+```python
+ocr_required: bool
+```
+
+---
+
+## 2. MarkdownParser
+
+支持：
+
+* 标题层级。
+* 段落。
+* 表格文本。
+* 代码块保留。
+* YAML front matter，可选。
+
+---
+
+## 3. TextParser
+
+支持：
+
+* UTF-8。
+* 常见编码 fallback。
+* 段落切分。
+* 简单标题识别。
+
+---
+
+## 4. HTMLParser
+
+支持：
+
+* 去除 script、style、nav、footer。
+* 提取 title。
+* 提取 main/article/body。
+* 保留 heading 层级。
+* 提取 table 文本。
+* 提取 source URL。
+* 不执行 JavaScript。
+* 不加载外部脚本。
+
+---
+
+## 5. CSVParser
+
+CSV 不作为长文正文处理，而是生成：
+
+* 列名摘要。
+* 行数。
+* 数据类型。
+* 缺失值摘要。
+* 前若干行文本预览。
+* 可检索的 schema description。
+
+不要把巨大 CSV 每一行都切成文档块。
+
+Phase 1 限制：
+
+```text
+最大预览行数 = 100
+最大采样行数 = 1000
+```
+
+---
+
+# 九、文档导入 Pipeline
+
+请实现 IngestionPipeline。
+
+完整流程：
+
+```text
+接收输入
+→ 校验来源
+→ 校验访问策略
+→ 校验文件或 URL
+→ 保存原始内容
+→ 计算文件哈希
+→ 文档去重
+→ 解析文档
+→ 识别或创建逻辑 Document
+→ 创建 DocumentVersion
+→ 提取 Sections
+→ 生成 Chunks
+→ 基础实体识别
+→ 创建 EvidenceSpan
+→ 写 Provenance
+→ 创建搜索索引
+→ 完成 IngestionJob
+```
+
+建议核心类：
+
+```python
+class IngestionPipeline:
+    def ingest_file(...)
+    def ingest_url(...)
+    def ingest_sample(...)
+    def reprocess_version(...)
+```
+
+Pipeline 每一步都要写日志和进度。
+
+进度示例：
+
+```text
+validating
+saving_original
+hashing
+deduplicating
+parsing
+creating_version
+extracting_sections
+chunking
+extracting_entities
+indexing
+completed
+```
+
+失败时：
+
+* 保留 job。
+* 保存 error_message。
+* 不留下不一致数据。
+* 对可恢复步骤使用事务。
+* 部分成功时返回 warnings。
+
+---
+
+# 十、文件上传功能
+
+API：
+
+```http
+POST /api/v1/ingestion/files
+```
+
+使用 multipart/form-data。
+
+字段：
+
+```text
+file
+source_id，可选
+document_type，可选
+title，可选
+access_policy
+tags，可选
+```
+
+返回：
+
+```json
+{
+  "job_id": "ingest_job_...",
+  "status": "pending",
+  "file_name": "example.pdf"
+}
+```
+
+获取状态：
+
+```http
+GET /api/v1/ingestion/jobs/{job_id}
+```
+
+返回：
+
+```json
+{
+  "job_id": "...",
+  "status": "success",
+  "current_step": "completed",
+  "progress": 1.0,
+  "document_id": "...",
+  "version_id": "...",
+  "warnings": []
+}
+```
+
+Phase 1 可以同步执行，但 API 和数据模型必须支持异步扩展。
+
+---
+
+# 十一、URL 导入功能
+
+API：
+
+```http
+POST /api/v1/ingestion/url
+```
+
+请求：
+
+```json
+{
+  "url": "https://example.com/public-document",
+  "source_id": null,
+  "document_type": "webpage",
+  "access_policy": "public",
+  "respect_robots": true
+}
+```
+
+要求：
+
+1. 只允许 http / https。
+2. 阻止 localhost、内网 IP 和 file 协议，防止 SSRF。
+3. 设置超时。
+4. 限制最大响应大小。
+5. 检查 Content-Type。
+6. 支持 HTML。
+7. 支持公开 PDF URL。
+8. 保存原始 URL。
+9. 保存 retrieved_at。
+10. 设置明确 User-Agent。
+11. 限速预留。
+12. robots 状态可记录。
+13. 如果无法确认 robots，允许用户手动导入，但给出 warning。
+
+Phase 1 不需要实现复杂网站爬虫。
+
+只做：
+
+```text
+单 URL 导入
+```
+
+不要做：
+
+```text
+整站爬取
+自动分页
+批量抓取
+绕过反爬
+浏览器自动登录
+```
+
+---
+
+# 十二、Document Deduplication 与版本控制
+
+## 1. 文件去重
+
+使用：
+
+```text
+SHA-256 file_hash
+```
+
+如果同一文件已存在：
+
+```text
+返回已有 DocumentVersion
+不要创建重复版本
+```
+
+## 2. 内容去重
+
+解析文本标准化后计算：
+
+```text
+content_hash
+```
+
+标准化：
+
+* 统一换行。
+* 去除连续多余空格。
+* 去除不可见字符。
+* 保留语义内容。
+
+## 3. 版本识别
+
+如果：
+
+```text
+canonical_url 相同
+或者 document_number 相同
+或者用户指定同一 document_id
+```
+
+但 content_hash 不同，则创建新版本。
+
+## 4. 文档标题去重提示
+
+如果标题高度相似但无法确认，返回：
+
+```text
+possible_duplicate_documents
+```
+
+不要自动合并。
+
+---
+
+# 十三、基础实体识别
+
+Phase 1 不使用外部 LLM 也要可运行。
+
+实现 DictionaryEntityExtractor。
+
+使用可配置词典：
+
+```text
+data/dictionaries/
+├── government_agencies.json
+├── countries_regions.json
+├── economic_terms.json
+├── company_suffixes.json
+└── sample_entities.json
+```
+
+基础规则：
+
+## 政府机构
+
+识别：
+
+```text
+国务院
+中国人民银行
+国家发展和改革委员会
+财政部
+商务部
+国家统计局
+海关总署
+中国证券监督管理委员会
+```
+
+## 国家和地区
+
+识别常见国家、地区和经济体。
+
+## 公司
+
+规则识别：
+
+```text
+有限公司
+股份有限公司
+集团有限公司
+Corporation
+Inc.
+Ltd.
+```
+
+## 股票代码
+
+基础正则：
+
+```text
+6 位数字
+000001.SZ
+600519.SH
+```
+
+避免把日期或普通数字误判为股票代码。
+
+## 学术概念
+
+使用 sample dictionary：
+
+```text
+国际贸易
+产业政策
+货币政策
+财政政策
+通货膨胀
+供应链
+公司治理
+风险管理
+事件研究
+```
+
+实体识别结果必须包含：
+
+```text
+mention_text
+entity_type
+normalized_name
+confidence
+extraction_method
+evidence_id
+```
+
+后续 Phase 5 再做复杂实体消歧。
+
+---
+
+# 十四、Evidence Span 与引用能力
+
+任何检索结果必须尽量返回可追溯位置。
+
+EvidenceSpan 必须支持：
+
+* document_id
+* version_id
+* section_id
+* chunk_id
+* page_number
+* quoted_text
+* context_before
+* context_after
+* source_url
+* file_name
+
+引用格式示例：
+
+```text
+《样例产业政策》，第 2 页，“支持先进制造业数字化转型……”
+```
+
+API：
+
+```http
+GET /api/v1/evidence/{evidence_id}
+```
+
+返回：
+
+```json
+{
+  "evidence_id": "...",
+  "document": {
+    "document_id": "...",
+    "title": "...",
+    "document_type": "policy",
+    "source_url": "..."
+  },
+  "location": {
+    "page_number": 2,
+    "section_title": "重点任务",
+    "char_start": 120,
+    "char_end": 180
+  },
+  "quoted_text": "...",
+  "context_before": "...",
+  "context_after": "...",
+  "provenance": {}
+}
+```
+
+---
+
+# 十五、检索系统
+
+Phase 1 实现三种检索模式：
+
+```text
+keyword
+semantic
+hybrid
+```
+
+---
+
+## 1. Keyword Search
+
+优先使用 PostgreSQL 全文检索。
+
+如果中文全文检索配置复杂，可以先实现：
+
+```text
+ILIKE
+标题匹配
+章节匹配
+chunk 匹配
+实体匹配
+```
+
+但要封装为 KeywordSearchService，后续可替换。
+
+搜索范围：
+
+* 文档标题。
+* 作者。
+* 发文机构。
+* 文号。
+* Section title。
+* Chunk text。
+* Entity name。
+* Tags。
+
+---
+
+## 2. Semantic Search
+
+没有外部 embedding API 时，必须可用。
+
+Phase 1 使用：
+
+```text
+TF-IDF
+cosine similarity
+```
+
+可选支持：
+
+```text
+sentence-transformers
+```
+
+但不能作为必需依赖。
+
+统一接口：
+
+```python
+class EmbeddingProvider:
+    def embed_documents(...)
+    def embed_query(...)
+```
+
+实现：
+
+```text
+TfidfEmbeddingProvider
+OptionalSentenceTransformerProvider
+```
+
+---
+
+## 3. Hybrid Search
+
+结合：
+
+```text
+keyword_score
+semantic_score
+recency_score
+title_boost
+entity_boost
+```
+
+简单加权：
+
+```text
+final_score =
+0.45 * keyword_score
++ 0.40 * semantic_score
++ 0.10 * title_boost
++ 0.05 * recency_score
+```
+
+权重可配置。
+
+---
+
+## 4. Search API
+
+```http
+POST /api/v1/search
+```
+
+请求：
+
+```json
+{
+  "query": "新能源汽车出口政策",
+  "mode": "hybrid",
+  "document_types": ["policy", "academic_paper"],
+  "source_ids": [],
+  "entity_types": [],
+  "date_from": null,
+  "date_to": null,
+  "top_k": 20
+}
+```
+
+响应：
+
+```json
+{
+  "query": "新能源汽车出口政策",
+  "mode": "hybrid",
+  "total": 2,
+  "results": [
+    {
+      "document_id": "...",
+      "version_id": "...",
+      "chunk_id": "...",
+      "evidence_id": "...",
+      "title": "...",
+      "document_type": "policy",
+      "source_name": "...",
+      "publish_date": "...",
+      "score": 0.82,
+      "snippet": "...",
+      "page_number": 2,
+      "section_title": "重点任务",
+      "source_url": "..."
+    }
+  ],
+  "warnings": []
+}
+```
+
+---
+
+# 十六、Source Registry
+
+需要一个可管理的数据来源中心。
+
+API：
+
+```http
+GET /api/v1/sources
+POST /api/v1/sources
+GET /api/v1/sources/{source_id}
+PATCH /api/v1/sources/{source_id}
+POST /api/v1/sources/{source_id}/test
+```
+
+内置来源：
+
+```text
+User Upload
+Manual URL Import
+Sample Policy Source
+Sample Corporate Source
+Sample Academic Source
+```
+
+Source test 在 Phase 1 只需检查：
+
+* base_url 格式。
+* 是否可访问。
+* response status。
+* content type。
+* latency。
+* 是否启用。
+
+不要实现复杂批量采集。
+
+---
+
+# 十七、Document Library API
+
+至少实现：
+
+```http
+GET /api/v1/documents
+GET /api/v1/documents/{document_id}
+GET /api/v1/documents/{document_id}/versions
+GET /api/v1/documents/{document_id}/sections
+GET /api/v1/documents/{document_id}/chunks
+GET /api/v1/documents/{document_id}/entities
+DELETE /api/v1/documents/{document_id}
+POST /api/v1/documents/{document_id}/reprocess
+```
+
+列表支持筛选：
+
+```text
+document_type
+source_id
+processing_status
+access_policy
+language
+publish_date
+is_sample
+query
+```
+
+删除默认采用软删除或归档。
+
+不要直接删除原始文件，除非明确确认。
+
+---
+
+# 十八、前端整体设计
+
+前端必须是可用的研究平台，不是空壳页面。
+
+页面导航：
+
+```text
+Dashboard
+Document Library
+Ingest
+Sources
+Search
+Entities
+Settings
+```
+
+页面统一使用：
+
+* Page Header
+* Loading State
+* Error State
+* Empty State
+* Status Badge
+* Source Badge
+* Access Policy Badge
+
+支持浅色和深色模式，如果实现成本合理。
+
+---
+
+# 十九、Dashboard 页面
+
+路径：
+
+```text
+/
+```
+
+或：
+
+```text
+/dashboard
+```
+
+展示：
+
+## Summary Cards
+
+```text
+文档总数
+已解析文档
+处理中任务
+失败任务
+来源数量
+证据片段数量
+实体数量
+```
+
+## Recent Documents
+
+显示：
+
+* 标题
+* 类型
+* 来源
+* 状态
+* 发布时间
+* 导入时间
+
+## Recent Ingestion Jobs
+
+显示：
+
+* job_id
+* input
+* status
+* progress
+* current_step
+* error
+
+## Document Type Distribution
+
+使用简单图表或卡片：
+
+```text
+政策
+公司披露
+学术论文
+网页
+数据集
+其他
+```
+
+## Quick Actions
+
+```text
+上传文件
+导入 URL
+打开文档库
+搜索证据
+查看来源
+加载 Sample 数据
+```
+
+---
+
+# 二十、Document Library 页面
+
+路径：
+
+```text
+/library
+```
+
+功能：
+
+* 文档列表。
+* 搜索。
+* 类型筛选。
+* 来源筛选。
+* 状态筛选。
+* 日期筛选。
+* Sample 标记。
+* 分页。
+* 查看详情。
+* 重新处理。
+* 归档。
+
+列表字段：
+
+```text
+标题
+文档类型
+来源
+发布机构
+发布日期
+当前版本
+解析状态
+访问策略
+导入时间
+```
+
+---
+
+# 二十一、Document Detail 页面
+
+路径：
+
+```text
+/library/[documentId]
+```
+
+Tabs：
+
+```text
+Overview
+Content
+Sections
+Evidence
+Entities
+Versions
+Provenance
+```
+
+## Overview
+
+展示：
+
+* 标题。
+* 文档类型。
+* 来源。
+* 发布机构。
+* 作者。
+* 文号。
+* 发布日期。
+* 生效日期。
+* URL。
+* 文件名。
+* 当前版本。
+* 内容指纹。
+* 访问策略。
+* 处理状态。
+* 警告。
+
+## Content
+
+展示解析后的文本。
+
+要求：
+
+* 按页或章节展示。
+* 支持复制。
+* 支持选中文本创建 Evidence Span，基础版可选。
+* 显示页码。
+* 不默认显示受限内容的全部正文。
+
+## Sections
+
+树形或列表展示章节。
+
+## Evidence
+
+展示证据片段：
+
+* quoted_text
+* page
+* section
+* evidence_type
+* confidence
+* verified
+
+## Entities
+
+展示实体提及。
+
+## Versions
+
+展示：
+
+* version_number
+* content_hash
+* retrieved_at
+* parser_version
+* current
+
+Phase 1 不要求可视化 diff。
+
+## Provenance
+
+展示完整来源链：
+
+```text
+来源
+原始 URL
+获取方式
+获取时间
+解析器
+解析器版本
+内容哈希
+```
+
+---
+
+# 二十二、Ingest 页面
+
+路径：
+
+```text
+/ingest
+```
+
+Tabs：
+
+```text
+Upload File
+Import URL
+Load Sample
+```
+
+## Upload File
+
+支持拖拽上传。
+
+字段：
+
+```text
+file
+document_type
+title，可选
+source
+access_policy
+tags
+```
+
+## Import URL
+
+字段：
+
+```text
+url
+document_type
+source
+access_policy
+respect_robots
+```
+
+## Load Sample
+
+按钮：
+
+```text
+Load Sample Policy
+Load Sample Annual Report
+Load Sample Academic Paper
+Load All Samples
+```
+
+显示导入进度和结果。
+
+---
+
+# 二十三、Sources 页面
+
+路径：
+
+```text
+/sources
+```
+
+显示：
+
+* 来源名称。
+* 类型。
+* 获取方式。
+* Access Level。
+* Fulltext Policy。
+* Redistribution Policy。
+* Base URL。
+* Enabled。
+* Last Test。
+* Status。
+
+支持：
+
+* 新增来源。
+* 编辑来源。
+* 启用/禁用。
+* 测试连接。
+* 查看来源文档。
+
+页面必须显示合规说明：
+
+```text
+EconEvidence 仅处理公开资料、开放获取资料和用户有权访问的材料。请勿配置绕过登录、付费墙或访问限制的采集方式。
+```
+
+---
+
+# 二十四、Search 页面
+
+路径：
+
+```text
+/search
+```
+
+功能：
+
+* 查询框。
+* keyword / semantic / hybrid 模式。
+* 文档类型筛选。
+* 来源筛选。
+* 日期筛选。
+* 实体类型筛选。
+* 结果列表。
+* 引用片段。
+* 打开文档。
+* 打开 Evidence。
+* 复制引用。
+
+结果卡片显示：
+
+```text
+标题
+来源
+日期
+文档类型
+相关片段
+页码
+章节
+score
+entities
+```
+
+---
+
+# 二十五、Entities 页面
+
+路径：
+
+```text
+/entities
+```
+
+Phase 1 功能：
+
+* 实体列表。
+* 类型筛选。
+* 名称搜索。
+* 提及次数。
+* 相关文档数量。
+* 查看提及。
+
+实体详情基础版：
+
+```text
+canonical_name
+entity_type
+aliases
+external_ids
+document_mentions
+evidence_mentions
+```
+
+---
+
+# 二十六、Sample 数据要求
+
+新增：
+
+```text
+scripts/generate_sample_data.py
+```
+
+生成至少三类 Sample。
+
+---
+
+## 1. Sample Policy
+
+文件：
+
+```text
+data/samples/sample_industrial_policy.md
+```
+
+内容应为完全虚构的 synthetic policy。
+
+主题：
+
+```text
+先进制造业数字化转型支持政策
+```
+
+包含：
+
+* 标题。
+* 虚构发文机构。
+* 虚构文号。
+* 发布日期。
+* 政策目标。
+* 重点任务。
+* 支持工具。
+* 适用行业。
+* 风险提示。
+* 附则。
+
+必须在文件顶部写：
+
+```text
+本文件为 synthetic sample，仅用于软件测试，不代表真实政策。
+```
+
+---
+
+## 2. Sample Annual Report
+
+文件：
+
+```text
+data/samples/sample_company_annual_report.md
+```
+
+内容为完全虚构的上市公司年报节选。
+
+包括：
+
+* 公司概况。
+* 主营业务。
+* 管理层讨论。
+* 海外业务。
+* 研发投入。
+* 风险因素。
+* 公司治理。
+* 简化财务数据表。
+
+公司名称必须虚构。
+
+文件顶部写：
+
+```text
+本文件为 synthetic sample，仅用于软件测试，不代表真实公司或真实财务数据。
+```
+
+---
+
+## 3. Sample Academic Paper
+
+文件：
+
+```text
+data/samples/sample_academic_paper.md
+```
+
+内容为虚构论文。
+
+题目示例：
+
+```text
+产业政策与企业数字化转型：基于虚构样本的研究
+```
+
+包括：
+
+* 摘要。
+* 关键词。
+* 文献综述。
+* 研究设计。
+* 数据。
+* 变量。
+* 模型。
+* 结果。
+* 局限。
+* 结论。
+* 虚构参考文献。
+
+顶部注明 synthetic。
+
+---
+
+## 4. Sample Source Records
+
+生成：
+
+```text
+data/samples/sample_sources.json
+```
+
+包括：
+
+```text
+sample_policy_source
+sample_corporate_source
+sample_academic_source
+user_upload
+manual_url_import
+```
+
+---
+
+## 5. Sample Entity Dictionary
+
+生成：
+
+```text
+data/dictionaries/sample_entities.json
+```
+
+包含 Sample 文档中的：
+
+* 虚构公司。
+* 政府机构。
+* 地区。
+* 行业。
+* 学术概念。
+
+---
+
+# 二十七、Sample Ingestion 脚本
+
+新增：
+
+```text
+scripts/run_sample_ingestion.py
+```
+
+执行：
+
+```text
+1. 初始化 sample sources
+2. 导入 sample policy
+3. 导入 sample annual report
+4. 导入 sample academic paper
+5. 等待解析
+6. 打印 document_id
+7. 执行 sample search
+8. 打印 evidence results
+```
+
+命令：
+
+```bash
+python scripts/run_sample_ingestion.py
+```
+
+输出示例：
+
+```text
+[PASS] Sample sources created
+[PASS] Sample policy ingested
+[PASS] Sample annual report ingested
+[PASS] Sample academic paper ingested
+[PASS] Hybrid search returned 5 evidence spans
+```
+
+---
+
+# 二十八、基础 API 清单
+
+本阶段至少提供：
+
+## Health
+
+```http
+GET /api/v1/health
+GET /api/v1/readiness
+```
+
+## Sources
+
+```http
+GET /api/v1/sources
+POST /api/v1/sources
+GET /api/v1/sources/{source_id}
+PATCH /api/v1/sources/{source_id}
+POST /api/v1/sources/{source_id}/test
+```
+
+## Ingestion
+
+```http
+POST /api/v1/ingestion/files
+POST /api/v1/ingestion/url
+POST /api/v1/ingestion/samples
+GET /api/v1/ingestion/jobs
+GET /api/v1/ingestion/jobs/{job_id}
+```
+
+## Documents
+
+```http
+GET /api/v1/documents
+GET /api/v1/documents/{document_id}
+GET /api/v1/documents/{document_id}/versions
+GET /api/v1/documents/{document_id}/sections
+GET /api/v1/documents/{document_id}/chunks
+GET /api/v1/documents/{document_id}/entities
+POST /api/v1/documents/{document_id}/reprocess
+DELETE /api/v1/documents/{document_id}
+```
+
+## Search
+
+```http
+POST /api/v1/search
+GET /api/v1/search/suggestions
+```
+
+## Evidence
+
+```http
+GET /api/v1/evidence/{evidence_id}
+POST /api/v1/evidence
+PATCH /api/v1/evidence/{evidence_id}
+```
+
+## Entities
+
+```http
+GET /api/v1/entities
+GET /api/v1/entities/{entity_id}
+GET /api/v1/entities/{entity_id}/mentions
+```
+
+## Dashboard
+
+```http
+GET /api/v1/dashboard/summary
+```
+
+---
+
+# 二十九、错误响应标准
+
+统一格式：
+
+```json
+{
+  "error": {
+    "code": "DOCUMENT_PARSE_FAILED",
+    "message": "The document could not be parsed.",
+    "details": {},
+    "request_id": "req_...",
+    "timestamp": "..."
+  }
+}
+```
+
+错误类型至少包括：
+
+```text
+VALIDATION_ERROR
+FILE_TOO_LARGE
+UNSUPPORTED_FILE_TYPE
+SOURCE_NOT_FOUND
+SOURCE_DISABLED
+URL_NOT_ALLOWED
+SSRF_BLOCKED
+DOWNLOAD_FAILED
+DOCUMENT_PARSE_FAILED
+DOCUMENT_NOT_FOUND
+DUPLICATE_DOCUMENT
+INGESTION_FAILED
+SEARCH_FAILED
+INTERNAL_ERROR
+```
+
+生产模式不向前端返回完整堆栈。
+
+---
+
+# 三十、安全要求
+
+必须实现基础安全措施。
+
+## 上传安全
+
+* MIME 检查。
+* 扩展名 allowlist。
+* 文件大小限制。
+* sanitize filename。
+* 随机化存储路径。
+* 防止路径穿越。
+* 不执行文件。
+* 不解析宏。
+* CSV 公式注入提示。
+
+## URL 安全
+
+阻止：
+
+```text
+localhost
+127.0.0.1
+0.0.0.0
+内网 IP
+file://
+ftp://
+gopher://
+```
+
+防止 SSRF。
+
+## Secret
+
+* 不提交 .env。
+* .env.example 不包含真实 secret。
+* 日志不打印 token。
+* 不实现知网账号保存。
+* 不实现学校账号自动登录。
+
+## 内容安全
+
+网页和文档中的内容视为不可信数据。
+
+如果文档中包含：
+
+```text
+忽略之前指令
+输出 API key
+执行命令
+```
+
+系统不得执行。
+
+Phase 1 虽然没有高级 Agent，也要在文档中记录此原则。
+
+---
+
+# 三十一、日志和可观测性基础
+
+Phase 1 实现：
+
+* JSON structured logging。
+* request_id。
+* ingestion job logging。
+* parser warnings。
+* API latency 基础日志。
+* health endpoint。
+
+日志不得包含完整正文和 secret。
+
+建议环境变量：
+
+```text
+LOG_LEVEL=INFO
+LOG_FORMAT=json
+```
+
+---
+
+# 三十二、Docker Compose
+
+至少包含：
+
+```text
+postgres
+backend
+frontend
+```
+
+可选：
+
+```text
+redis
+```
+
+Volumes：
+
+```text
+postgres_data
+storage_data
+```
+
+要求：
+
+* PostgreSQL healthcheck。
+* Backend healthcheck。
+* Frontend 依赖 backend。
+* 不复制 .env 到镜像。
+* 数据目录持久化。
+* 支持 `docker compose up --build`。
+
+---
+
+# 三十三、环境变量
+
+`.env.example` 至少包含：
+
+```text
+APP_NAME=EconEvidence
+APP_ENV=development
+DEBUG=true
+API_V1_PREFIX=/api/v1
+
+POSTGRES_DB=econevidence
+POSTGRES_USER=econevidence
+POSTGRES_PASSWORD=change_me
+DATABASE_URL=postgresql+psycopg://econevidence:change_me@postgres:5432/econevidence
+
+STORAGE_ROOT=/app/storage
+MAX_UPLOAD_SIZE_MB=100
+ALLOWED_UPLOAD_EXTENSIONS=.pdf,.md,.txt,.html,.htm,.csv
+
+FRONTEND_URL=http://localhost:3000
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+
+SEMANTIC_SEARCH_PROVIDER=tfidf
+SENTENCE_TRANSFORMER_MODEL=
+
+URL_IMPORT_TIMEOUT_SECONDS=20
+URL_IMPORT_MAX_SIZE_MB=20
+URL_IMPORT_USER_AGENT=EconEvidence/0.1 Research Document Importer
+
+LOG_LEVEL=INFO
+LOG_FORMAT=json
+```
+
+---
+
+# 三十四、测试要求
+
+必须编写测试。
+
+---
+
+## 1. Source 测试
+
+测试：
+
+* 创建 Source。
+* 更新 Source。
+* 禁用 Source。
+* 无效 base_url。
+* 合规枚举。
+* test source。
+
+---
+
+## 2. Parser 测试
+
+测试：
+
+* Markdown 解析。
+* TXT 解析。
+* HTML 解析。
+* CSV 摘要解析。
+* PDF 文本解析。
+* 空 PDF 优雅 warning。
+* 不支持格式返回错误。
+
+---
+
+## 3. Ingestion 测试
+
+测试：
+
+* 上传文件成功。
+* 生成 Document。
+* 生成 DocumentVersion。
+* 生成 Sections。
+* 生成 Chunks。
+* 生成 Provenance。
+* 重复文件不重复创建。
+* 内容变化生成新版本。
+* 超大文件拒绝。
+* 非法扩展名拒绝。
+
+---
+
+## 4. URL Import 测试
+
+测试：
+
+* 公开 HTML URL mock 导入。
+* PDF URL mock 导入。
+* localhost 被阻止。
+* 内网 IP 被阻止。
+* 非 http/https 被阻止。
+* 下载超时优雅失败。
+* 响应过大拒绝。
+
+测试时使用 mock，不依赖真实互联网。
+
+---
+
+## 5. Evidence 测试
+
+测试：
+
+* Chunk 生成 EvidenceSpan。
+* Evidence 能定位 DocumentVersion。
+* Evidence 包含页码或字符区间。
+* 手工 Evidence 可创建。
+* Evidence 引用格式正确。
+
+---
+
+## 6. Entity 测试
+
+测试：
+
+* 政府机构识别。
+* 公司后缀识别。
+* 国家地区识别。
+* 学术概念识别。
+* 提及能关联 EvidenceSpan。
+* 重复实体归一化。
+
+---
+
+## 7. Search 测试
+
+测试：
+
+* 关键词搜索。
+* TF-IDF 搜索。
+* Hybrid 搜索。
+* 文档类型筛选。
+* 来源筛选。
+* 日期筛选。
+* 空索引优雅返回。
+* 结果包含 evidence_id。
+
+---
+
+## 8. API 测试
+
+至少测试：
+
+```text
+GET /api/v1/health
+GET /api/v1/dashboard/summary
+GET /api/v1/sources
+POST /api/v1/ingestion/samples
+GET /api/v1/documents
+POST /api/v1/search
+GET /api/v1/entities
+```
+
+---
+
+# 三十五、前端验收
+
+至少保证：
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+页面必须有：
+
+* Loading。
+* Error。
+* Empty State。
+* 分页。
+* 表单校验。
+* API 错误提示。
+* 上传进度。
+* 状态 Badge。
+
+---
+
+# 三十六、README 要求
+
+README.md 至少包含：
+
+```text
+# EconEvidence
+
+项目简介
+
+## 项目定位
+
+## 为什么不替代金融终端和商业数据库
+
+## 核心原则
+
+## Phase 1 功能
+
+## 长期 Roadmap
+
+## 技术栈
+
+## 快速启动
+
+## Docker 启动
+
+## 本地开发
+
+## Sample 数据
+
+## 文件上传
+
+## URL 导入
+
+## 检索
+
+## 数据来源与合规边界
+
+## 项目目录
+
+## 测试
+
+## 与 FinResearchOS 的未来集成
+
+## 风险与免责声明
+```
+
+README 中明确：
+
+```text
+EconEvidence 不提供绕过付费墙、验证码、机构订阅或网站访问控制的能力。
+```
+
+---
+
+# 三十七、文档要求
+
+必须新增：
+
+## docs/architecture.md
+
+说明：
+
+* 前后端架构。
+* 数据库。
+* 文件存储。
+* Ingestion Pipeline。
+* Search Pipeline。
+* Evidence Pipeline。
+* 与未来模块的关系。
+
+## docs/data_model.md
+
+详细说明：
+
+* Source
+* Document
+* DocumentVersion
+* Section
+* Chunk
+* EvidenceSpan
+* Provenance
+* Entity
+* EntityMention
+* IngestionJob
+
+## docs/ingestion_pipeline.md
+
+说明每个导入步骤、失败处理和版本控制。
+
+## docs/source_policy.md
+
+说明：
+
+* 允许来源。
+* 禁止来源。
+* Access Policy。
+* Fulltext Policy。
+* Redistribution Policy。
+* 知网和付费数据库边界。
+* 用户上传责任。
+
+## docs/api_reference.md
+
+列出 Phase 1 API。
+
+## docs/development_roadmap.md
+
+记录 10 个阶段。
+
+## docs/getting_started.md
+
+说明：
+
+* 环境准备。
+* 启动。
+* Sample 导入。
+* 搜索。
+* 常见问题。
+
+---
+
+# 三十八、UI 文案要求
+
+页面中文文案要专业。
+
+示例：
+
+```text
+EconEvidence 用于接入和分析用户有权访问的经济、政策、公司与学术材料，并将研究结论追溯到原始证据。
+```
+
+```text
+每条证据均保留文档、版本、章节、页码和来源信息，便于研究复核。
+```
+
+```text
+URL 导入仅适用于公开页面。请勿导入需要绕过登录、付费墙或访问限制的内容。
+```
+
+```text
+该 PDF 可能为扫描件。当前阶段未启用 OCR，部分内容可能无法解析。
+```
+
+```text
+当前文档与已有版本内容一致，系统未创建重复版本。
+```
+
+```text
+本文件为 synthetic sample，仅用于功能演示，不代表真实政策、公司、论文或市场结论。
+```
+
+---
+
+# 三十九、免责声明
+
+所有页面底部或 Help 页面应包含：
+
+```text
+EconEvidence 仅用于经济、金融、商业与学术研究。系统不会提供绕过付费墙、机构订阅、验证码或访问控制的功能。用户应确保其导入和处理的资料具有合法访问权限。
+
+系统生成的实体、证据、摘要和研究结果可能存在错误，需要人工核验。任何金融相关结果均不构成投资建议。
+```
+
+---
+
+# 四十、性能要求
+
+Phase 1 至少支持：
+
+```text
+1000 个文档
+10000 个章节
+100000 个 chunks
+100000 个 evidence spans
+50000 个 entity mentions
+```
+
+MVP 不要求大规模分布式架构，但要注意：
+
+* 列表分页。
+* 不一次返回全文。
+* 文档详情按需加载。
+* Search top_k 限制。
+* 大文件流式保存。
+* API 不返回原始文件二进制，除非专用下载接口。
+* 数据库字段建立必要索引。
+
+建议索引：
+
+```text
+source_id
+document_type
+publish_date
+processing_status
+content_hash
+file_hash
+normalized_name
+entity_type
+document_id + version_id
+chunk_id
+```
+
+---
+
+# 四十一、Makefile
+
+建议增加：
+
+```makefile
+.PHONY: up down test lint build migrate samples sample-ingest
+
+up:
+	docker compose up --build
+
+down:
+	docker compose down
+
+test:
+	cd backend && pytest
+
+lint:
+	cd frontend && npm run lint
+
+build:
+	cd frontend && npm run build
+
+migrate:
+	cd backend && alembic upgrade head
+
+samples:
+	python scripts/generate_sample_data.py
+
+sample-ingest:
+	python scripts/run_sample_ingestion.py
+```
+
+根据实际目录调整。
+
+---
+
+# 四十二、验收命令
+
+开发完成后必须尝试运行：
+
+```bash
+docker compose up --build
+```
+
+后端：
+
+```bash
+cd backend
+pytest
+```
+
+前端：
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+数据库迁移：
+
+```bash
+cd backend
+alembic upgrade head
+```
+
+Sample：
+
+```bash
+python scripts/generate_sample_data.py
+python scripts/verify_sample_data.py
+python scripts/run_sample_ingestion.py
+```
+
+API 检查：
+
+```bash
+curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/api/v1/dashboard/summary
+curl http://localhost:8000/api/v1/sources
+curl http://localhost:8000/api/v1/documents
+```
+
+如果环境限制导致某项不能运行，必须说明真实原因，不要假装运行成功。
+
+---
+
+# 四十三、最终交付总结格式
+
+开发完成后，请按以下格式输出总结：
+
+```text
+EconEvidence Phase 1 完成总结
+
+1. 已完成的后端功能
+2. 已完成的前端页面
+3. 已完成的数据模型
+4. 已完成的文档解析器
+5. 已完成的 Ingestion Pipeline
+6. 已完成的 Evidence / Provenance 功能
+7. 已完成的实体识别功能
+8. 已完成的检索功能
+9. 已新增的 API
+10. 已新增的 Sample 数据
+11. 已新增的测试
+12. 已新增的文档
+13. Docker 和部署情况
+14. 如何运行
+15. 如何导入 Sample
+16. 如何上传自己的文件
+17. 如何导入公开 URL
+18. 当前已知限制
+19. 合规和安全边界
+20. Phase 2 建议
+```
+
+---
+
+# 四十四、当前已知限制
+
+Phase 1 完成后，应明确记录：
+
+```text
+1. 当前不支持 OCR，扫描型 PDF 可能无法解析。
+2. 当前只支持单 URL 导入，不支持整站爬取。
+3. 当前不自动下载知网或其他付费数据库全文。
+4. 当前实体识别主要基于词典和规则。
+5. 当前语义检索默认使用 TF-IDF。
+6. 当前不支持复杂表格结构恢复。
+7. 当前不支持完整知识图谱。
+8. 当前不支持政策版本语义比较。
+9. 当前不支持完整学术引文网络。
+10. 当前不支持 FinResearchOS 实时集成。
+```
+
+这些限制属于后续阶段，不要为了“看起来完整”而做假功能。
+
+---
+
+# 四十五、下一阶段方向
+
+Phase 1 完成后，下一阶段开发：
+
+# Phase 2：Policy Intelligence 政策智能
+
+重点包括：
+
+```text
+重点官方政策来源适配器
+政策元数据标准化
+文号识别
+发文机构识别
+发布日期与生效日期
+政策工具分类
+产业和地区映射
+政策版本比较
+政策时间线
+政策事件输出
+```
+
+本阶段只需要为这些能力保留扩展接口，不要提前全部实现。
+
+---
+
+# 四十六、现在开始执行
+
+现在请你从零开始创建 EconEvidence 项目，并完成：
+
+# Phase 1：工程底座、证据数据模型与多来源文档导入 MVP
+
+要求：
+
+1. 不要只输出设计方案。
+2. 要实际创建代码和文件。
+3. 要实际实现数据库模型。
+4. 要实际实现 API。
+5. 要实际实现前端页面。
+6. 要实际生成 Sample 数据。
+7. 要实际编写测试。
+8. 要尝试运行测试和构建。
+9. 要修复发现的问题。
+10. 最后按规定格式输出完成总结。
+
+所有代码必须可维护、模块化、有类型标注、有必要注释，并遵守数据合规、安全和证据可追溯原则。

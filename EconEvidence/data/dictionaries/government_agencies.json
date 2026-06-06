@@ -1,0 +1,15 @@
+{
+  "description": "中国政府机构词典",
+  "entries": [
+    {"name": "国务院", "entity_type": "government_agency", "normalized_name": "国务院", "aliases": ["中华人民共和国国务院"]},
+    {"name": "中国人民银行", "entity_type": "government_agency", "normalized_name": "中国人民银行", "aliases": ["央行", "人民银行", "PBOC"]},
+    {"name": "国家发展和改革委员会", "entity_type": "government_agency", "normalized_name": "国家发展和改革委员会", "aliases": ["国家发改委", "发改委", "NDRC"]},
+    {"name": "财政部", "entity_type": "government_agency", "normalized_name": "财政部", "aliases": ["中华人民共和国财政部"]},
+    {"name": "商务部", "entity_type": "government_agency", "normalized_name": "商务部", "aliases": ["中华人民共和国商务部", "MOFCOM"]},
+    {"name": "国家统计局", "entity_type": "government_agency", "normalized_name": "国家统计局", "aliases": ["统计局"]},
+    {"name": "海关总署", "entity_type": "government_agency", "normalized_name": "海关总署", "aliases": ["海关"]},
+    {"name": "中国证券监督管理委员会", "entity_type": "government_agency", "normalized_name": "中国证券监督管理委员会", "aliases": ["证监会", "中国证监会", "CSRC"]},
+    {"name": "工业和信息化部", "entity_type": "government_agency", "normalized_name": "工业和信息化部", "aliases": ["工信部", "MIIT"]},
+    {"name": "科学技术部", "entity_type": "government_agency", "normalized_name": "科学技术部", "aliases": ["科技部", "MOST"]}
+  ]
+}

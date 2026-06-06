@@ -1,0 +1,17 @@
+{
+  "description": "经济学术语词典",
+  "entries": [
+    {"name": "国际贸易", "entity_type": "academic_concept", "normalized_name": "国际贸易", "aliases": ["International Trade"]},
+    {"name": "产业政策", "entity_type": "academic_concept", "normalized_name": "产业政策", "aliases": ["Industrial Policy"]},
+    {"name": "货币政策", "entity_type": "academic_concept", "normalized_name": "货币政策", "aliases": ["Monetary Policy"]},
+    {"name": "财政政策", "entity_type": "academic_concept", "normalized_name": "财政政策", "aliases": ["Fiscal Policy"]},
+    {"name": "通货膨胀", "entity_type": "academic_concept", "normalized_name": "通货膨胀", "aliases": ["通胀", "Inflation"]},
+    {"name": "供应链", "entity_type": "academic_concept", "normalized_name": "供应链", "aliases": ["Supply Chain"]},
+    {"name": "公司治理", "entity_type": "academic_concept", "normalized_name": "公司治理", "aliases": ["Corporate Governance"]},
+    {"name": "风险管理", "entity_type": "academic_concept", "normalized_name": "风险管理", "aliases": ["Risk Management"]},
+    {"name": "事件研究", "entity_type": "academic_concept", "normalized_name": "事件研究", "aliases": ["Event Study"]},
+    {"name": "数字化转型", "entity_type": "academic_concept", "normalized_name": "数字化转型", "aliases": ["Digital Transformation"]},
+    {"name": "国内生产总值", "entity_type": "academic_concept", "normalized_name": "国内生产总值", "aliases": ["GDP"]},
+    {"name": "外商直接投资", "entity_type": "academic_concept", "normalized_name": "外商直接投资", "aliases": ["FDI", "Foreign Direct Investment"]}
+  ]
+}
