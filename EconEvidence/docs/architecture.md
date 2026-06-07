@@ -49,7 +49,7 @@ Model 层 (models)
 |------|------|
 | `app/api/v1/endpoints/` | REST API 端点定义 |
 | `app/core/` | 配置、数据库连接、异常、ID 生成、日志、安全 |
-| `app/models/` | SQLAlchemy ORM 模型（6 个文件，10 张表） |
+| `app/models/` | SQLAlchemy ORM 模型（8 个文件，22 张表） |
 | `app/repositories/` | 数据访问层，封装数据库操作 |
 | `app/schemas/` | Pydantic v2 请求/响应模式 |
 | `app/services/` | 业务逻辑层 |
@@ -80,7 +80,7 @@ Model 层 (models)
 
 ## 数据库（PostgreSQL）
 
-共 10 张表，分为 5 个领域：
+共 22 张表（Phase 1: 10 张 + Phase 2: 12 张），分为 6 个领域：
 
 ### 数据源域
 - `sources` — 数据来源注册表
@@ -101,6 +101,20 @@ Model 层 (models)
 ### 运营域
 - `ingestion_jobs` — 导入任务
 - `provenance_records` — 来源追溯
+
+### 政策域（Phase 2）
+- `policy_profiles` — 政策档案
+- `policy_issuers` — 发文机构
+- `policy_issuer_links` — 发文机构关联
+- `policy_classifications` — 政策分类
+- `policy_relations` — 政策关系
+- `policy_extraction_runs` — 抽取运行记录
+- `policy_intensity_results` — 强度评分结果
+- `policy_comparisons` — 政策比较
+- `policy_source_sync_runs` — 同步运行记录
+- `policy_source_cursors` — 同步游标
+- `policy_discovered_items` — 发现的政策条目
+- `policy_attachments` — 政策附件
 
 详细数据模型参见 [数据模型文档](./data_model.md)。
 
@@ -232,4 +246,25 @@ Phase 10 ─ Final QA & Demo
 ├── 端到端测试
 ├── 性能优化
 └── 作品集包装
+```
+
+## Policy Intelligence 架构
+
+### Policy Service 子模块
+
+| 子模块 | 职责 |
+|--------|------|
+| `services/policy/adapters/` | 政策来源适配器（7个适配器 + Registry） |
+| `services/policy/discovery/` | 政策发现、游标管理、增量同步 |
+| `services/policy/fetching/` | 政策抓取、附件下载、robots 检查、限速 |
+| `services/policy/extraction/` | 政策元数据抽取（机构、文号、日期、分类、方向、强度） |
+| `services/policy/comparison/` | 政策关系识别、版本比较 |
+| `services/policy/timeline/` | 政策时间线 |
+| `services/policy/export/` | 政策结构化导出 |
+
+### Policy 数据流程
+
+```
+公开政策来源 → 适配器发现 → 详情获取 → 附件下载 → IngestionPipeline
+→ PolicyProfile 创建 → 元数据抽取 → 分类 → 强度评分 → EvidenceSpan → 人工审核
 ```

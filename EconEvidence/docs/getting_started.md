@@ -245,6 +245,48 @@ curl -X POST http://localhost:8000/api/v1/search \
   }'
 ```
 
+## 政策智能
+
+### 导入政策 Sample 数据
+
+```bash
+# 生成政策 Sample 数据
+python scripts/generate_policy_sample_data.py
+
+# 运行政策 Sample 同步
+python scripts/run_policy_sample_sync.py
+```
+
+### 同步政策来源
+
+```bash
+# 触发政策来源同步
+curl -X POST http://localhost:8000/api/v1/policy-sources/{source_id}/sync \
+  -H "Content-Type: application/json" \
+  -d '{"limit": 100, "dry_run": false}'
+```
+
+### 查看政策 Dashboard
+
+```bash
+curl http://localhost:8000/api/v1/policies/dashboard
+```
+
+### 导出政策数据
+
+```bash
+curl -X POST http://localhost:8000/api/v1/policies/export \
+  -H "Content-Type: application/json" \
+  -d '{"format": "csv", "filters": {}, "include_evidence": true}'
+```
+
+### 政策专项测试
+
+```bash
+cd backend
+pytest app/tests/test_policy_*.py
+```
+
 ## 查看导入任务状态
 
 ```bash

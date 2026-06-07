@@ -28,22 +28,45 @@
 
 ---
 
-## Phase 2: Policy Intelligence — 政策智能
+## Phase 2: Policy Intelligence — 政策智能（完成）
 
 **目标**: 建立政策文档的智能分析能力。
 
-**功能**:
-- 政策生命周期追踪（草案→发布→修订→废止）
-- 政策关联分析（上位法/下位法、配套政策）
-- 政策影响评估（行业、地区、时间维度）
-- 政策标签体系
-- 政策对比功能
-- 政策变化检测（版本间差异）
+**已完成功能**:
+- 政策来源适配器统一接口（BasePolicySourceAdapter）
+- 3 个正式官方来源适配器（GovCN、PBOC、NDRC）
+- GenericPolicySiteAdapter（YAML 配置驱动）
+- FixturePolicyAdapter（离线测试）
+- ManualPolicyImportAdapter（手动导入）
+- PolicyAdapterRegistry（适配器注册中心）
+- 增量同步与游标管理
+- 政策元数据抽取（发文机构、文号、日期、文种、效力层级、有效状态）
+- 政策分类（主题、工具、目标、对象、行业、地区）
+- 政策方向判断（supportive/restrictive/neutral/mixed）
+- 政策强度评分（9 特征透明评分体系）
+- EvidenceSpan 追溯
+- 人工审核与分类修正
+- 政策关系识别（修订、废止、替代、解释等）
+- 政策版本比较（difflib 文本差异）
+- 政策时间线
+- 政策结构化导出（JSON/CSV）
+- Policy Dashboard
+- 8 份虚构 Sample 政策文档
+- 完整测试（99 个政策专项测试用例）
 
 **新增数据模型**:
-- `policy_lifecycle` — 政策生命周期
-- `policy_relations` — 政策关联关系
-- `policy_tags` — 政策标签
+- `policy_profiles` — 政策档案
+- `policy_issuers` — 发文机构
+- `policy_issuer_links` — 发文机构关联
+- `policy_classifications` — 政策分类
+- `policy_relations` — 政策关系
+- `policy_extraction_runs` — 抽取运行
+- `policy_intensity_results` — 强度评分
+- `policy_comparisons` — 政策比较
+- `policy_source_sync_runs` — 同步运行
+- `policy_source_cursors` — 同步游标
+- `policy_discovered_items` — 发现条目
+- `policy_attachments` — 政策附件
 
 ---
 
@@ -214,9 +237,9 @@ EconEvidence ←→ FinResearchOS
 ## 时间线概览
 
 ```
-Phase 1  ████████░░░░░░░░░░░░  当前
-Phase 2  ░░░░░░░░████████░░░░  下一步
-Phase 3  ░░░░░░░░░░░░░░████████
+Phase 1  ████████░░░░░░░░░░░░  完成
+Phase 2  ████████████░░░░░░░░  完成
+Phase 3  ░░░░░░░░░░░░░░████████  下一步
 Phase 4  ░░░░░░░░░░░░░░░░░░████████
 Phase 5  ░░░░░░░░░░░░░░░░░░░░░░████████
 Phase 6  ░░░░░░░░░░░░░░░░░░░░░░░░░░████████

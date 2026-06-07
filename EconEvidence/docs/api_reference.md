@@ -584,6 +584,221 @@
 
 ---
 
+## Policy Intelligence
+
+### GET /policies/dashboard
+
+Policy Dashboard with summary statistics.
+
+**响应**: `PolicyDashboardResponse`
+```json
+{
+  "total_policies": 120,
+  "by_validity_status": {"effective": 80, "expired": 30, "unknown": 10},
+  "by_legal_level": {"law": 5, "regulation": 20, "notice": 60, "other": 35},
+  "by_orientation": {"supportive": 50, "restrictive": 20, "neutral": 30, "mixed": 20},
+  "recent_policies": [...],
+  "pending_review_count": 15
+}
+```
+
+### GET /policies
+
+List policies with advanced filters.
+
+**查询参数**:
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `query` | string | 否 | 标题/文号搜索 |
+| `issuer_id` | string | 否 | 按发文机构过滤 |
+| `document_type` | string | 否 | 按文档类型过滤 |
+| `legal_level` | string | 否 | 按效力层级过滤 |
+| `validity_status` | string | 否 | 按有效状态过滤 |
+| `orientation` | string | 否 | 按政策方向过滤 |
+| `topic_codes` | string | 否 | 主题分类编码（逗号分隔） |
+| `tool_codes` | string | 否 | 工具分类编码（逗号分隔） |
+| `industry_codes` | string | 否 | 行业分类编码（逗号分隔） |
+| `region_codes` | string | 否 | 地区分类编码（逗号分隔） |
+| `publish_date_from` | string | 否 | 发布日期起（ISO 格式） |
+| `publish_date_to` | string | 否 | 发布日期止（ISO 格式） |
+| `manual_review_status` | string | 否 | 按审核状态过滤 |
+| `source_id` | string | 否 | 按数据源过滤 |
+| `is_sample` | boolean | 否 | 是否示例数据 |
+| `page` | integer | 否 | 页码（默认 1） |
+| `page_size` | integer | 否 | 每页条数（默认 20，最大 100） |
+| `sort_by` | string | 否 | 排序字段 |
+| `sort_order` | string | 否 | 排序方向（asc/desc） |
+
+**响应**: `PolicyListResponse`
+
+### GET /policies/{policy_id}
+
+Get policy detail with issuers, classifications, relations, intensity, and attachments.
+
+**响应**: `PolicyDetailResponse`
+
+### POST /policies/{policy_id}/extract
+
+Re-extract policy metadata.
+
+**响应**: `ExtractionRunResponse`
+
+### PATCH /policies/{policy_id}/review
+
+Apply manual review to a policy.
+
+**请求体**: `PolicyReviewRequest`
+```json
+{
+  "manual_review_status": "approved",
+  "orientation": "supportive",
+  "notes": "审核通过"
+}
+```
+
+**响应**: `PolicyProfileResponse`
+
+### GET /policies/timeline
+
+Get policy timeline events.
+
+**查询参数**:
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `policy_id` | string | 否 | 指定政策 ID |
+| `from_date` | string | 否 | 起始日期 |
+| `to_date` | string | 否 | 结束日期 |
+| `page` | integer | 否 | 页码 |
+| `page_size` | integer | 否 | 每页条数 |
+
+**响应**: `TimelineResponse`
+
+### POST /policies/compare
+
+Compare two policies.
+
+**请求体**: `PolicyCompareRequest`
+```json
+{
+  "policy_a_id": "pol_xxx",
+  "policy_b_id": "pol_yyy"
+}
+```
+
+**响应**: `PolicyCompareResponse`
+
+### GET /policies/taxonomies
+
+List all taxonomy types.
+
+**响应**: `list[TaxonomyType]`
+
+### GET /policies/taxonomies/topics
+
+Get topic taxonomy.
+
+**响应**: `TaxonomyTreeResponse`
+
+### GET /policies/taxonomies/tools
+
+Get tool taxonomy.
+
+**响应**: `TaxonomyTreeResponse`
+
+### GET /policies/taxonomies/targets
+
+Get target taxonomy.
+
+**响应**: `TaxonomyTreeResponse`
+
+### GET /policies/taxonomies/industries
+
+Get industry taxonomy.
+
+**响应**: `TaxonomyTreeResponse`
+
+### GET /policies/taxonomies/regions
+
+Get region taxonomy.
+
+**响应**: `TaxonomyTreeResponse`
+
+### POST /policies/export
+
+Export policies in JSON or CSV format.
+
+**请求体**: `PolicyExportRequest`
+```json
+{
+  "format": "csv",
+  "filters": {},
+  "include_evidence": true
+}
+```
+
+**响应**: File download (JSON or CSV)
+
+### GET /policy-sources/adapters
+
+List registered policy source adapters.
+
+**响应**: `list[AdapterInfo]`
+
+### POST /policy-sources/adapters/{adapter_name}/test
+
+Test a policy source adapter connection.
+
+**响应**: `AdapterTestResult`
+
+### POST /policy-sources/{source_id}/sync
+
+Trigger policy source synchronization.
+
+**请求体**: `SyncRequest`
+```json
+{
+  "limit": 100,
+  "dry_run": false
+}
+```
+
+**响应**: `SyncRunResponse`
+
+### GET /policy-sync/runs
+
+List sync run history.
+
+**查询参数**:
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `source_id` | string | 否 | 按数据源过滤 |
+| `status` | string | 否 | 按状态过滤 |
+| `page` | integer | 否 | 页码 |
+| `page_size` | integer | 否 | 每页条数 |
+
+**响应**: `SyncRunListResponse`
+
+### GET /policy-sync/runs/{sync_run_id}
+
+Get sync run detail.
+
+**响应**: `SyncRunDetailResponse`
+
+### GET /policy-sync/runs/{sync_run_id}/items
+
+Get discovered items for a sync run.
+
+**查询参数**:
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `status` | string | 否 | 按状态过滤 |
+| `page` | integer | 否 | 页码 |
+| `page_size` | integer | 否 | 每页条数 |
+
+**响应**: `DiscoveredItemListResponse`
+
+---
+
 ## 设置
 
 ### GET /settings

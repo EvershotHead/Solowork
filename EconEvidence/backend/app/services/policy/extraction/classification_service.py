@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 logger = logging.getLogger(__name__)
 
 # ── Built-in taxonomy data ────────────────────────────────────────────────
@@ -96,6 +98,16 @@ class PolicyClassificationService:
 
     # ── Taxonomy loading ───────────────────────────────────────────────────
 
+    # Mapping from taxonomy type key to (yaml filename, top-level key in yaml)
+    _TAXONOMY_YAML_MAP: dict[str, tuple[str, str]] = {
+        "tool": ("policy_tools.yaml", "tools"),
+        "target": ("policy_targets.yaml", "targets"),
+        "industry": ("industries.yaml", "industries"),
+    }
+
+    # Region taxonomy is stored as JSON in dictionaries/
+    _REGION_JSON_PATH = Path(__file__).resolve().parents[5] / "data" / "dictionaries" / "regions.json"
+
     def _load_taxonomy(self, taxonomy_type: str) -> list[dict]:
         """Load taxonomy by type. Returns built-in defaults if no file loaded."""
         if taxonomy_type in self._taxonomy_cache:
@@ -105,7 +117,52 @@ class PolicyClassificationService:
             self._taxonomy_cache[taxonomy_type] = _TOPIC_TAXONOMY
             return _TOPIC_TAXONOMY
 
+        # Region taxonomy is stored as JSON in dictionaries/
+        if taxonomy_type == "region":
+            return self._load_region_taxonomy()
+
+        # Try loading from YAML file
+        mapping = self._TAXONOMY_YAML_MAP.get(taxonomy_type)
+        if mapping:
+            yaml_filename, top_key = mapping
+            yaml_path = Path(__file__).resolve().parents[5] / "data" / "taxonomies" / yaml_filename
+            if yaml_path.exists():
+                try:
+                    with open(yaml_path, encoding="utf-8") as f:
+                        data = yaml.safe_load(f)
+                    entries = data.get(top_key, []) if isinstance(data, dict) else []
+                    self._taxonomy_cache[taxonomy_type] = entries
+                    return entries
+                except Exception as exc:
+                    logger.warning("加载分类法YAML文件失败 %s: %s", yaml_path, exc)
+
         return []
+
+    def _load_region_taxonomy(self) -> list[dict]:
+        """Load region taxonomy from the JSON dictionary file."""
+        if "region" in self._taxonomy_cache:
+            return self._taxonomy_cache["region"]
+        json_path = self._REGION_JSON_PATH
+        if not json_path.exists():
+            return []
+        try:
+            with open(json_path, encoding="utf-8") as f:
+                data = json.load(f)
+            entries = []
+            for r in data.get("regions", []):
+                entries.append({
+                    "code": r.get("region_code", ""),
+                    "label": r.get("canonical_name", ""),
+                    "description": None,
+                    "keywords": [r.get("canonical_name", "")] + r.get("aliases", []),
+                    "parent_code": r.get("parent_region"),
+                    "region_type": r.get("region_type", "unknown"),
+                })
+            self._taxonomy_cache["region"] = entries
+            return entries
+        except Exception as exc:
+            logger.warning("加载地区分类法JSON文件失败 %s: %s", json_path, exc)
+            return []
 
     def _load_taxonomy_file(self, path: Path) -> None:
         """Load taxonomy definitions from a JSON file."""

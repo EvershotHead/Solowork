@@ -167,3 +167,40 @@ EconEvidence **不是**以下商业数据库/终端的替代品：
 - 原始文件不会被自动删除
 - 用户可手动清理存储目录中的文件
 - 来源追溯记录永久保留，确保审计完整性
+
+## 政策来源适配器策略
+
+### 适配器类型
+
+| 类型 | 说明 |
+|------|------|
+| 正式官方适配器 | GovCN、PBOC、NDRC，针对特定官方来源 |
+| 通用适配器 | GenericPolicySiteAdapter，YAML 配置驱动 |
+| 手动导入 | ManualPolicyImportAdapter，用户手动提交 |
+| Fixture 适配器 | FixturePolicyAdapter，离线测试和演示 |
+
+### 限速与安全
+
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| POLICY_SYNC_DEFAULT_RATE_LIMIT_PER_MINUTE | 20 | 每分钟请求数 |
+| POLICY_SYNC_DEFAULT_CONCURRENCY | 2 | 并发数 |
+| POLICY_FETCH_TIMEOUT_SECONDS | 20 | 超时 |
+| POLICY_FETCH_MAX_REDIRECTS | 5 | 最大重定向 |
+| POLICY_FETCH_MAX_HTML_SIZE_MB | 20 | 最大 HTML 响应 |
+| POLICY_ATTACHMENT_MAX_SIZE_MB | 100 | 最大附件 |
+
+### robots.txt 策略
+
+- 记录 robots 检查结果
+- 如果明确禁止，则默认不自动采集
+- 可以允许用户手动上传
+- 不绕过 robots
+- robots 失败时返回 unknown
+
+### 合规边界
+
+- 正式来源适配器依赖公开网页结构，来源网站改版后可能需要更新
+- 不保证完整收录所有政策文件
+- 不替代官方政策数据库
+- 研究使用时应以官方原文为准

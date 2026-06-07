@@ -107,6 +107,142 @@ async def list_policies(
     )
 
 
+# ── Timeline ──────────────────────────────────────────────────────────────
+
+
+@router.get("/timeline", response_model=PolicyTimelineResponse)
+async def get_policy_timeline(
+    date_from: date | None = None,
+    date_to: date | None = None,
+    issuer_id: str | None = None,
+    topic: str | None = None,
+    industry: str | None = None,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> PolicyTimelineResponse:
+    """Get policy timeline events with optional filters."""
+    service = PolicyService(session=db, settings=settings)
+    result = service.get_timeline(
+        date_from=date_from,
+        date_to=date_to,
+        issuer_id=issuer_id,
+        topic=topic,
+        industry=industry,
+        page=page,
+        page_size=page_size,
+    )
+    return PolicyTimelineResponse.model_validate(result)
+
+
+# ── Taxonomies ────────────────────────────────────────────────────────────
+
+
+@router.get("/taxonomies")
+async def list_taxonomies(
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """List all available taxonomy types."""
+    return [
+        {"taxonomy_type": "topics", "label": "政策主题"},
+        {"taxonomy_type": "tools", "label": "政策工具"},
+        {"taxonomy_type": "targets", "label": "政策目标"},
+        {"taxonomy_type": "industries", "label": "行业分类"},
+        {"taxonomy_type": "regions", "label": "地区分类"},
+    ]
+
+
+@router.get("/taxonomies/topics", response_model=TaxonomyResponse)
+async def get_topic_taxonomy() -> TaxonomyResponse:
+    """Get the topic taxonomy with all nodes."""
+    svc = PolicyClassificationService()
+    nodes_raw = svc._load_taxonomy("topic")
+    nodes = [
+        TaxonomyNode(
+            code=n["code"],
+            label=n["label"],
+            description=n.get("description"),
+            keywords=n.get("keywords", []),
+            parent_code=n.get("parent_code"),
+        )
+        for n in nodes_raw
+    ]
+    return TaxonomyResponse(taxonomy_type="topics", version="1.0.0", nodes=nodes)
+
+
+@router.get("/taxonomies/tools", response_model=TaxonomyResponse)
+async def get_tool_taxonomy() -> TaxonomyResponse:
+    """Get the tool taxonomy with all nodes."""
+    svc = PolicyClassificationService()
+    nodes_raw = svc._load_taxonomy("tool")
+    nodes = [
+        TaxonomyNode(
+            code=n["code"],
+            label=n["label"],
+            description=n.get("description"),
+            keywords=n.get("keywords", []),
+            parent_code=n.get("parent_code"),
+        )
+        for n in nodes_raw
+    ]
+    return TaxonomyResponse(taxonomy_type="tools", version="1.0.0", nodes=nodes)
+
+
+@router.get("/taxonomies/targets", response_model=TaxonomyResponse)
+async def get_target_taxonomy() -> TaxonomyResponse:
+    """Get the target taxonomy with all nodes."""
+    svc = PolicyClassificationService()
+    nodes_raw = svc._load_taxonomy("target")
+    nodes = [
+        TaxonomyNode(
+            code=n["code"],
+            label=n["label"],
+            description=n.get("description"),
+            keywords=n.get("keywords", []),
+            parent_code=n.get("parent_code"),
+        )
+        for n in nodes_raw
+    ]
+    return TaxonomyResponse(taxonomy_type="targets", version="1.0.0", nodes=nodes)
+
+
+@router.get("/taxonomies/industries", response_model=TaxonomyResponse)
+async def get_industry_taxonomy() -> TaxonomyResponse:
+    """Get the industry taxonomy with all nodes."""
+    svc = PolicyClassificationService()
+    nodes_raw = svc._load_taxonomy("industry")
+    nodes = [
+        TaxonomyNode(
+            code=n["code"],
+            label=n["label"],
+            description=n.get("description"),
+            keywords=n.get("keywords", []),
+            parent_code=n.get("parent_code"),
+        )
+        for n in nodes_raw
+    ]
+    return TaxonomyResponse(taxonomy_type="industries", version="1.0.0", nodes=nodes)
+
+
+@router.get("/taxonomies/regions", response_model=TaxonomyResponse)
+async def get_region_taxonomy() -> TaxonomyResponse:
+    """Get the region taxonomy with all nodes."""
+    svc = PolicyClassificationService()
+    nodes_raw = svc._load_taxonomy("region")
+    nodes = [
+        TaxonomyNode(
+            code=n["code"],
+            label=n["label"],
+            description=n.get("description"),
+            keywords=n.get("keywords", []),
+            parent_code=n.get("parent_code"),
+        )
+        for n in nodes_raw
+    ]
+    return TaxonomyResponse(taxonomy_type="regions", version="1.0.0", nodes=nodes)
+
+
 # ── Detail ────────────────────────────────────────────────────────────────
 
 
@@ -188,35 +324,6 @@ async def review_policy(
     return PolicyProfileResponse.model_validate(profile)
 
 
-# ── Timeline ──────────────────────────────────────────────────────────────
-
-
-@router.get("/timeline", response_model=PolicyTimelineResponse)
-async def get_policy_timeline(
-    date_from: date | None = None,
-    date_to: date | None = None,
-    issuer_id: str | None = None,
-    topic: str | None = None,
-    industry: str | None = None,
-    page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=50, ge=1, le=200),
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-) -> PolicyTimelineResponse:
-    """Get policy timeline events with optional filters."""
-    service = PolicyService(session=db, settings=settings)
-    result = service.get_timeline(
-        date_from=date_from,
-        date_to=date_to,
-        issuer_id=issuer_id,
-        topic=topic,
-        industry=industry,
-        page=page,
-        page_size=page_size,
-    )
-    return PolicyTimelineResponse.model_validate(result)
-
-
 # ── Comparison ────────────────────────────────────────────────────────────
 
 
@@ -250,65 +357,6 @@ async def compare_policies(
         )
     db.commit()
     return ComparisonResponse.model_validate(result)
-
-
-# ── Taxonomies ────────────────────────────────────────────────────────────
-
-
-@router.get("/taxonomies")
-async def list_taxonomies(
-    db: Session = Depends(get_db),
-) -> list[dict]:
-    """List all available taxonomy types."""
-    return [
-        {"taxonomy_type": "topics", "label": "政策主题"},
-        {"taxonomy_type": "tools", "label": "政策工具"},
-        {"taxonomy_type": "targets", "label": "政策目标"},
-        {"taxonomy_type": "industries", "label": "行业分类"},
-        {"taxonomy_type": "regions", "label": "地区分类"},
-    ]
-
-
-@router.get("/taxonomies/topics", response_model=TaxonomyResponse)
-async def get_topic_taxonomy() -> TaxonomyResponse:
-    """Get the topic taxonomy with all nodes."""
-    svc = PolicyClassificationService()
-    nodes_raw = svc._load_taxonomy("topic")
-    nodes = [
-        TaxonomyNode(
-            code=n["code"],
-            label=n["label"],
-            description=n.get("description"),
-            keywords=n.get("keywords", []),
-            parent_code=n.get("parent_code"),
-        )
-        for n in nodes_raw
-    ]
-    return TaxonomyResponse(taxonomy_type="topics", version="1.0.0", nodes=nodes)
-
-
-@router.get("/taxonomies/tools", response_model=TaxonomyResponse)
-async def get_tool_taxonomy() -> TaxonomyResponse:
-    """Get the tool taxonomy with all nodes."""
-    return TaxonomyResponse(taxonomy_type="tools", version="1.0.0", nodes=[])
-
-
-@router.get("/taxonomies/targets", response_model=TaxonomyResponse)
-async def get_target_taxonomy() -> TaxonomyResponse:
-    """Get the target taxonomy with all nodes."""
-    return TaxonomyResponse(taxonomy_type="targets", version="1.0.0", nodes=[])
-
-
-@router.get("/taxonomies/industries", response_model=TaxonomyResponse)
-async def get_industry_taxonomy() -> TaxonomyResponse:
-    """Get the industry taxonomy with all nodes."""
-    return TaxonomyResponse(taxonomy_type="industries", version="1.0.0", nodes=[])
-
-
-@router.get("/taxonomies/regions", response_model=TaxonomyResponse)
-async def get_region_taxonomy() -> TaxonomyResponse:
-    """Get the region taxonomy with all nodes."""
-    return TaxonomyResponse(taxonomy_type="regions", version="1.0.0", nodes=[])
 
 
 # ── Export ────────────────────────────────────────────────────────────────
