@@ -1,0 +1,120 @@
+# =====================================================================
+# 生成式人工智能的舆论伦理风险及其治理 —— 课题研究仓库 .gitignore
+# ---------------------------------------------------------------------
+# 原则：仅忽略可重生成产物与敏感/大体量真实采集数据；
+# 合成验证样本、目录说明、源码、文档一律入库。
+# =====================================================================
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+.env
+.env.*
+ENV/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ---- 测试与覆盖率 ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ---- 类型检查 / lint 缓存 ----
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ---- 数据：真实采集数据与中间产物不入库 ----
+# 真实采集数据（仅保留目录与说明文件，便于复现路径）
+data/raw/真实数据/*
+!data/raw/真实数据/.gitkeep
+!data/raw/真实数据/README.md
+
+# 清洗中间产物（可由 raw + 脚本重生成）
+data/interim/
+
+# 采集日志
+data/raw/_logs/
+
+# 处理后数据集若体量过大可按需取消注释
+# data/processed/*.parquet
+# data/processed/*.csv
+
+# ---- 显式保留：合成验证样本与公开数据集目录须入库 ----
+!data/raw/sample_pipeline_validation.jsonl
+!data/external/公开数据集目录.md
+
+# ---- 日志 ----
+*.log
+logs/
+
+# ---- 操作系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ---- 编辑器 / IDE ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# ---- Trae 临时目录 ----
+.trae/.tmp/
+
+# ---- Node / 前端（如后续仪表盘使用） ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# ---- Streamlit / 仪表盘缓存 ----
+.streamlit/secrets.toml
+.dash/
+
+# ---- 安全：绝不入库凭据 / 密钥 / token ----
+*.pem
+*.key
+secrets.json
+credentials.json
+*.token
