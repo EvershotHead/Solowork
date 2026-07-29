@@ -384,15 +384,36 @@ def ai_group(df: pd.DataFrame) -> pd.Series:
     """
     把 is_ai_generated 归并为三组：
         AI 生成 = {是, 疑似}；非 AI = {否}；无法判断 = {无法判断, 未知, NaN}
+
+    真实数据适配：若 is_ai_generated 无方差（如 Chinese_Rumor_Dataset 早于
+    生成式 AI 普及期，全部为 0/否），则回退到 ai_related（内容是否提及 AI/
+    虚假信息相关关键词）作为分组依据，标记为 "AI相关" vs "非AI相关"。
     """
-    if "is_ai_generated" not in df.columns:
+    if "is_ai_generated" not in df.columns and "ai_generated" not in df.columns:
+        # 既无 is_ai_generated 也无 ai_generated，尝试 ai_related
+        if "ai_related" in df.columns:
+            s = df["ai_related"].astype(str).str.strip()
+            ai = s.isin(["True", "true", "1", "Yes", "yes"])
+            res = pd.Series("非AI", index=df.index)
+            res[ai] = "AI生成"
+            return res
         return pd.Series(["未知"] * len(df), index=df.index)
-    s = df["is_ai_generated"].astype(str).str.strip()
+
+    col = "is_ai_generated" if "is_ai_generated" in df.columns else "ai_generated"
+    s = df[col].astype(str).str.strip()
     ai = s.isin(["是", "疑似", "yes", "true", "1", "True"])
     non = s.isin(["否", "no", "false", "0", "False"])
     res = pd.Series("无法判断", index=df.index)
     res[ai] = "AI生成"
     res[non] = "非AI"
+
+    # 若 ai_generated 无方差（全为非AI），回退到 ai_related
+    if not ai.any() and "ai_related" in df.columns:
+        rel = df["ai_related"].astype(str).str.strip()
+        rel_ai = rel.isin(["True", "true", "1", "Yes", "yes"])
+        res = pd.Series("非AI", index=df.index)
+        res[rel_ai] = "AI生成"
+        log.info("ai_generated 无方差，回退到 ai_related 作为 AI 分组依据")
     return res
 
 
@@ -530,17 +551,57 @@ def chart_carrier_risk(df: pd.DataFrame) -> tuple:
 
 
 def chart_sentiment(df: pd.DataFrame) -> tuple:
-    """⑥ 情绪倾向分布"""
+    """⑥ 情绪倾向分布。
+
+    真实数据适配：若 sentiment 列缺失或全为空（如 Chinese_Rumor_Dataset 未含
+    情感标注），则退化为基于 risk_level 的"风险等级分布"图；若 risk_level
+    也缺失，则基于"识别难度"分布；若全部缺失，绘制"无情绪数据"占位图。
+    """
     col = "sentiment" if "sentiment" in df.columns else None
+    fallback_col = None
+    fallback_title_zh = "情绪倾向分布"
+    fallback_title_en = "Sentiment Distribution"
+    if col is not None:
+        s = df[col].dropna()
+        if s.empty:
+            col = None
     if col is None:
-        log.warning("缺少 sentiment 列，跳过情绪分布图")
-        return None, L("情绪分布", "Sentiment Distribution")
+        # 回退到 risk_level
+        if "risk_level" in df.columns:
+            rs = df["risk_level"].dropna()
+            if not rs.empty:
+                col = "risk_level"
+                fallback_title_zh = "风险等级分布（sentiment 缺失，回退）"
+                fallback_title_en = "Risk Level Distribution (sentiment missing, fallback)"
+        if col is None and "recognition_difficulty" in df.columns:
+            rs = df["recognition_difficulty"].dropna()
+            if not rs.empty and rs.nunique() >= 1:
+                col = "recognition_difficulty"
+                fallback_title_zh = "识别难度分布（sentiment/risk_level 均缺失，回退）"
+                fallback_title_en = "Recognition Difficulty (sentiment/risk_level missing)"
+        if col is None and "topic" in df.columns:
+            rs = df["topic"].dropna()
+            if not rs.empty:
+                col = "topic"
+                fallback_title_zh = "议题类型分布（sentiment 缺失，回退）"
+                fallback_title_en = "Topic Distribution (sentiment missing)"
+        if col is None:
+            # 全部缺失，绘制占位图
+            fig, ax = plt.subplots(figsize=(9, 6))
+            ax.text(0.5, 0.5, L("本数据集无 sentiment / risk_level 数据，无法生成情绪分布图",
+                                "No sentiment/risk_level data available"),
+                    ha="center", va="center", fontsize=14, color="#888")
+            ax.axis("off")
+            ax.set_title(L("⑥ 情绪倾向分布（数据缺失）", "6. Sentiment Distribution (missing)"))
+            fig.tight_layout()
+            _save(fig, "情绪分布.png")
+            return fig, L("情绪分布", "Sentiment Distribution")
     counts = df[col].value_counts()
     fig, ax = plt.subplots(figsize=(9, 6))
     colors = sns.color_palette("RdYlGn_r", len(counts))
     ax.pie(counts, labels=counts.index, autopct="%1.1f%%",
            colors=colors, startangle=90, wedgeprops={"edgecolor": "w"})
-    ax.set_title(L("⑥ 情绪倾向分布", "6. Sentiment Distribution"))
+    ax.set_title(L(f"⑥ {fallback_title_zh}", f"6. {fallback_title_en}"))
     fig.tight_layout()
     _save(fig, "情绪分布.png")
     return fig, L("情绪分布", "Sentiment Distribution")

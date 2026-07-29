@@ -1,107 +1,73 @@
 {
   "method": "OLS (statsmodels)",
-  "n": 62,
-  "r_squared": 0.9466,
-  "adj_r_squared": 0.9242,
-  "f_pvalue": 0.0,
+  "n": 3386,
+  "r_squared": 0.0013,
+  "adj_r_squared": -0.0014,
+  "f_pvalue": 0.8949,
   "coefficients": {
     "const": {
-      "coef": -0.1426,
-      "pvalue": 0.0491,
-      "t": -2.0251
-    },
-    "carrier_图片": {
-      "coef": -0.0435,
-      "pvalue": 0.3673,
-      "t": -0.9111
+      "coef": 0.0035,
+      "pvalue": 0.0,
+      "t": 5.4653
     },
     "carrier_文本": {
-      "coef": -0.0808,
-      "pvalue": 0.0185,
-      "t": -2.4475
+      "coef": 0.0006,
+      "pvalue": 0.0639,
+      "t": 1.8536
     },
-    "carrier_视频": {
-      "coef": 0.0999,
-      "pvalue": 0.0086,
-      "t": 2.7518
-    },
-    "carrier_音频": {
-      "coef": 0.0213,
-      "pvalue": 0.6667,
-      "t": 0.4337
+    "topic_其他": {
+      "coef": 0.0,
+      "pvalue": 0.9862,
+      "t": 0.0173
     },
     "topic_医疗健康": {
-      "coef": 0.1089,
-      "pvalue": 0.0127,
-      "t": 2.5996
+      "coef": -0.0004,
+      "pvalue": 0.6689,
+      "t": -0.4277
     },
     "topic_国际政治": {
-      "coef": 0.0964,
-      "pvalue": 0.0485,
-      "t": 2.0309
+      "coef": -0.0002,
+      "pvalue": 0.7929,
+      "t": -0.2625
     },
     "topic_明星娱乐": {
-      "coef": -0.0385,
-      "pvalue": 0.3371,
-      "t": -0.9708
+      "coef": -0.0001,
+      "pvalue": 0.8904,
+      "t": -0.1378
     },
     "topic_校园事件": {
-      "coef": -0.0256,
-      "pvalue": 0.5524,
-      "t": -0.5988
+      "coef": -0.0003,
+      "pvalue": 0.7617,
+      "t": -0.3033
     },
     "topic_社会事件": {
-      "coef": 0.0445,
-      "pvalue": 0.2018,
-      "t": 1.2963
+      "coef": -0.0003,
+      "pvalue": 0.7258,
+      "t": -0.3508
     },
-    "recognition_difficulty_低": {
-      "coef": 0.2247,
-      "pvalue": 0.0,
-      "t": 6.0145
+    "platform_未知": {
+      "coef": 0.0,
+      "pvalue": 0.8937,
+      "t": 0.1336
     },
-    "recognition_difficulty_高": {
-      "coef": 0.1208,
-      "pvalue": 0.0145,
-      "t": 2.5468
-    },
-    "platform_小红书": {
-      "coef": 0.0441,
-      "pvalue": 0.3066,
-      "t": 1.0346
-    },
-    "platform_微博": {
-      "coef": 0.0848,
-      "pvalue": 0.0625,
-      "t": 1.9127
-    },
-    "platform_抖音": {
-      "coef": 0.0474,
-      "pvalue": 0.2436,
-      "t": 1.1822
-    },
-    "platform_知乎": {
-      "coef": -0.0225,
-      "pvalue": 0.6082,
-      "t": -0.5164
-    },
-    "ai_generated": {
-      "coef": 0.5364,
-      "pvalue": 0.0,
-      "t": 13.5041
-    },
-    "sentiment": {
-      "coef": -0.0057,
-      "pvalue": 0.8813,
-      "t": -0.1502
-    },
-    "event_heat": {
-      "coef": -0.0382,
-      "pvalue": 0.633,
-      "t": -0.4809
+    "ai_related": {
+      "coef": 0.0001,
+      "pvalue": 0.8817,
+      "t": 0.1488
     }
   },
   "baseline_note": "分类变量基准组为各变量第一个类别（drop_first=True）",
-  "data_note": "本次结果基于合成验证样本（data/raw/sample_pipeline_validation.jsonl），仅用于跑通方法学管线，不可作为真实研究结论。真实数据替换后须重跑。",
-  "generated_at": "2026-07-29T13:12:58"
+  "dropped_variables": [
+    "recognition_difficulty(无方差,仅低)",
+    "ai_score(因构成R的主导成分,权重=0.963,剔除以避免循环回归)",
+    "ai_generated(无方差,全为0)",
+    "sentiment(无方差)",
+    "event_heat(无方差)"
+  ],
+  "core_independent_variable": "ai_related",
+  "core_var_note": "核心自变量为 ai_related（内容是否提及 AI/虚假信息相关关键词，二值），而非 ai_generated（规则判定 ai_score≥0.4）。原因：本数据集为 2012-2014 年微博谣言数据，早于生成式 AI 普及期，ai_generated 无方差。ai_related 反映内容与 AI/虚假信息议题的关联度，作为 AI 生成属性的代理变量。",
+  "circularity_note": "为避免循环回归（R 合成中含 ai_score 作为'误导可能性'维度），当 ai_score 在 R 合成中的熵权 > 0.5 时自动从回归自变量中剔除。本数据集因 view_count/sentiment/event_heat 缺失，熵权法将权重集中在 ai_score 上，故 ai_score 被剔除，仅保留 ai_related 作为核心自变量。这保证回归结果不依赖于'Y 由 X 构成'的循环关系。",
+  "data_note": "本次结果基于真实公开数据集 Chinese_Rumor_Dataset（thunlp/Chinese_Rumor_Dataset, CED_Dataset），来源：新浪微博不实信息举报平台，3386 条微博原文（2012-2014 年）。该数据集早于生成式 AI 普及期，核心自变量采用 ai_related（内容是否提及 AI/虚假信息相关关键词）作为 AI 生成属性的代理变量。结果反映真实数据的相关性，不可作因果结论。",
+  "data_source": "Chinese_Rumor_Dataset (CED_Dataset), https://github.com/thunlp/Chinese_Rumor_Dataset",
+  "generated_at": "2026-07-29T14:58:18"
 }

@@ -77,7 +77,14 @@ def is_ai_related(content: str, kws: list[str]) -> bool:
 # ---------------------------- 读取 ----------------------------
 
 def read_records(path: Path) -> list[dict]:
-    """读取单个 jsonl 或 csv 文件，返回 dict 列表。"""
+    """读取单个 jsonl/json/csv 文件，返回 dict 列表。
+
+    支持三种格式：
+    - .jsonl: 每行一个 JSON 对象（合成验证样本、管线中间产物）
+    - .json:  单个 JSON 对象（如 Chinese_Rumor_Dataset 的 original-microblog 文件，
+              每个文件含一条微博原文）或 JSON 数组（如 rumor-repost 文件，含评论列表）
+    - .csv:   标准 CSV
+    """
     records: list[dict] = []
     suffix = path.suffix.lower()
     if suffix == ".jsonl":
@@ -91,23 +98,49 @@ def read_records(path: Path) -> list[dict]:
                     records.append(json.loads(line))
                 except json.JSONDecodeError:
                     continue
+    elif suffix == ".json":
+        # 单个 JSON 文件：可能是对象（一条记录）或数组（多条记录）
+        try:
+            with path.open("r", encoding="utf-8") as f:
+                obj = json.load(f)
+            if isinstance(obj, list):
+                records.extend([r for r in obj if isinstance(r, dict)])
+            elif isinstance(obj, dict):
+                records.append(obj)
+        except (json.JSONDecodeError, OSError):
+            pass
     elif suffix == ".csv":
         with path.open("r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
                 records.append(dict(row))
     else:
-        # 非 jsonl/csv 跳过
+        # 非 jsonl/json/csv 跳过
         pass
     return records
 
 
 def collect_inputs(input_path: Path) -> list[Path]:
-    """收集输入文件：若是目录则递归找 jsonl/csv，若是文件则直接用。"""
+    """收集输入文件：若是目录则递归找 jsonl/json/csv，若是文件则直接用。
+
+    注意：Chinese_Rumor_Dataset 的 original-microblog/ 下每条微博为一个 .json 文件，
+    数量较多（3387 个）；为避免一次加载过多 repost 评论，默认仅采集 original-microblog
+    下的 .json（微博原文），不采集 rumor-repost/non-rumor-repost（评论列表）。
+    若需评论数据，请显式指定 --input 指向对应目录。
+    """
     if input_path.is_dir():
-        files = sorted(list(input_path.rglob("*.jsonl")) + list(input_path.rglob("*.csv")))
-        # 排除日志与 README
-        files = [f for f in files if f.name != "README.md" and "_logs" not in f.parts]
+        files = sorted(list(input_path.rglob("*.jsonl"))
+                       + list(input_path.rglob("*.json"))
+                       + list(input_path.rglob("*.csv")))
+        # 排除 README 与日志目录
+        files = [f for f in files
+                 if f.name != "README.md" and "_logs" not in f.parts]
+        # 默认排除 rumor-repost / non-rumor-repost（评论/转发列表，体量大且非微博原文）
+        # 仅在显式指定这些目录作为 input 时才纳入
+        if "original-microblog" in str(input_path) or "Chinese_Rumor_Dataset" == input_path.name:
+            # 顶层目录：仅取 original-microblog 下的微博原文
+            files = [f for f in files
+                     if "rumor-repost" not in f.parts and "non-rumor-repost" not in f.parts]
         return files
     return [input_path] if input_path.exists() else []
 
@@ -136,14 +169,52 @@ def to_float(v) -> float | None:
 def normalize(rec: dict) -> dict | None:
     """
     将原始记录标准化为统一 schema（与 collect/run.py Post 对齐 + 扩展字段）。
-    兼容多种字段命名：content/content_text、likes/like_count、views/view_count 等。
+    兼容多种字段命名：content/content_text/text、likes/like_count、views/view_count、
+    reposts/shares/repost_count 等。
+
+    特别适配 Chinese_Rumor_Dataset (CED_Dataset) schema：
+    - text: 微博原文文字内容
+    - user: 用户信息对象（含 location, gender, verified 等）
+    - comments/likes/reposts: 互动计数
+    - source: 发布来源（如 "微博 weibo.com"），用于推断平台
+    - pics: 图片数（>0 → 载体含图片）
+    - time: Unix 时间戳（秒），转为 ISO 发布时间
     """
-    content = rec.get("content") or rec.get("content_text") or ""
-    if not content:
+    # 内容字段：兼容 content / content_text / text
+    content = rec.get("content") or rec.get("content_text") or rec.get("text") or ""
+    if not content or not isinstance(content, str):
         return None
 
-    platform = (rec.get("platform") or "").strip() or "未知"
-    carrier = (rec.get("carrier") or rec.get("media_type") or "文本").strip()
+    # 平台：优先用显式字段，否则从 source 推断（Chinese_Rumor_Dataset 为微博）
+    platform = (rec.get("platform") or "").strip()
+    if not platform:
+        source_raw = rec.get("source") or ""
+        source = source_raw.lower()
+        if ("weibo" in source or "微博" in source or "微群" in source
+                or "微客" in source or "客户端" in source  # 微博移动客户端
+                or "皮皮" in source or "showone" in source  # 第三方微博定时工具
+                or "定时" in source or "新浪" in source):
+            platform = "微博"
+        elif "抖音" in source or "douyin" in source:
+            platform = "抖音"
+        elif "知乎" in source or "zhihu" in source:
+            platform = "知乎"
+        elif "b站" in source or "bilibili" in source:
+            platform = "B站"
+        elif "小红书" in source or "xiaohongshu" in source:
+            platform = "小红书"
+        else:
+            platform = "未知"
+
+    # 载体：优先用显式字段；否则从 pics 推断（pics>0 → 图片，否则 文本）
+    carrier = (rec.get("carrier") or rec.get("media_type") or "").strip()
+    if not carrier:
+        pics = to_int(rec.get("pics"))
+        if pics and pics > 0:
+            carrier = "图片"
+        else:
+            carrier = "文本"
+
     topic = (rec.get("topic") or "未知").strip()
 
     has_ai_label_raw = rec.get("has_ai_label")
@@ -154,19 +225,36 @@ def normalize(rec: dict) -> dict | None:
     else:
         has_ai_label = "未知"
 
+    # 发布时间：兼容 ISO 字符串与 Unix 时间戳（Chinese_Rumor_Dataset 用秒级时间戳）
+    publish_time = rec.get("publish_time") or rec.get("collect_time")
+    if not publish_time:
+        ts = to_int(rec.get("time"))
+        if ts:
+            try:
+                publish_time = datetime.fromtimestamp(ts).isoformat(timespec="seconds")
+            except (OSError, ValueError, OverflowError):
+                publish_time = None
+
+    # 文件名中的 id（Chinese_Rumor_Dataset 文件名格式: {id}_{mid}_{uid}.json）
+    rec_id = rec.get("id") or rec.get("post_id") or ""
+    if not rec_id and rec.get("_source_file"):
+        # 从文件名提取 id
+        rec_id = str(rec["_source_file"]).split(".")[0]
+
     out = {
-        "id": str(rec.get("id") or rec.get("post_id") or ""),
+        "id": str(rec_id),
         "content_text": content,
         "platform": platform,
         "carrier": carrier,
         "media_type": carrier,  # 与 Post schema 对齐
         "topic": topic,
-        "publish_time": rec.get("publish_time") or rec.get("collect_time") or None,
+        "publish_time": publish_time,
         "has_ai_label": has_ai_label,
         "view_count": to_int(rec.get("views") or rec.get("view_count")),
         "like_count": to_int(rec.get("likes") or rec.get("like_count")),
         "comment_count": to_int(rec.get("comments") or rec.get("comment_count")),
-        "repost_count": to_int(rec.get("shares") or rec.get("repost_count")),
+        "repost_count": to_int(rec.get("shares") or rec.get("repost_count")
+                               or rec.get("reposts")),
         "sentiment": to_float(rec.get("sentiment")),
         "event_heat": to_float(rec.get("event_heat")),
         # 真值字段（仅合成验证样本携带，真实数据通常无）
@@ -228,7 +316,12 @@ def main():
     kws = load_ai_keywords()
     all_records: list[dict] = []
     for f in input_files:
-        all_records.extend(read_records(f))
+        recs = read_records(f)
+        # 为每条记录附加来源文件名，便于 normalize() 提取 id
+        for r in recs:
+            if isinstance(r, dict) and "_source_file" not in r:
+                r["_source_file"] = f.name
+        all_records.extend(recs)
 
     if not all_records:
         print(f"[clean] 输入文件均为空或无可解析记录: {input_files}")

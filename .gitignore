@@ -58,11 +58,11 @@ coverage.xml
 .pytype/
 .ruff_cache/
 
-# ---- 数据：真实采集数据与中间产物不入库 ----
-# 真实采集数据（仅保留目录与说明文件，便于复现路径）
-data/raw/真实数据/*
-!data/raw/真实数据/.gitkeep
-!data/raw/真实数据/README.md
+# ---- 数据：真实采集数据 ----
+# 真实公开数据集（Chinese_Rumor_Dataset）入库以保障复现性；
+# 但排除其内嵌 .git 目录（避免子模块冲突）。
+data/raw/真实数据/*/.git/
+data/raw/真实数据/*/.git*
 
 # 清洗中间产物（可由 raw + 脚本重生成）
 data/interim/
@@ -74,9 +74,13 @@ data/raw/_logs/
 # data/processed/*.parquet
 # data/processed/*.csv
 
-# ---- 显式保留：合成验证样本与公开数据集目录须入库 ----
+# ---- 显式保留：合成验证样本、公开数据集目录与真实数据集须入库 ----
 !data/raw/sample_pipeline_validation.jsonl
 !data/external/公开数据集目录.md
+!data/raw/真实数据/
+!data/raw/真实数据/**/
+!data/raw/真实数据/Chinese_Rumor_Dataset/**/*
+!data/raw/真实数据/README.md
 
 # ---- 日志 ----
 *.log
