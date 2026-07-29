@@ -8,8 +8,8 @@
 4. 输出到 data/interim/，供下游 annotate/ai_detect.py 使用。
 
 运行：
-    python -m scripts.clean.clean --input data/raw/sample_pipeline_validation.jsonl
-    python -m scripts.clean.clean --input data/raw/ --output data/interim/
+    python -m scripts.clean.clean --input data/raw/真实数据/Chinese_Rumor_Dataset/CED_Dataset/original-microblog
+    python -m scripts.clean.clean --input data/raw/真实数据/ --output data/interim/
 
 设计原则：
 - 容错：文件不存在时打印友好提示并以退出码 0 结束，不抛栈。
@@ -296,8 +296,8 @@ def clean_records(records: list[dict], kws: list[str]) -> list[dict]:
 
 def main():
     ap = argparse.ArgumentParser(description="数据清洗：去重/去噪/相关性筛选/字段标准化")
-    ap.add_argument("--input", default=str(RAW_DIR / "sample_pipeline_validation.jsonl"),
-                    help="输入文件或目录（默认 data/raw/sample_pipeline_validation.jsonl）")
+    ap.add_argument("--input", default=str(RAW_DIR / "真实数据"),
+                    help="输入文件或目录（默认 data/raw/真实数据/）")
     ap.add_argument("--output", default=str(INTERIM_DIR / "cleaned.jsonl"),
                     help="输出 jsonl 路径（默认 data/interim/cleaned.jsonl）")
     ap.add_argument("--no-filter", action="store_true", help="不做相关性筛选，保留全部标准化记录")
@@ -309,8 +309,8 @@ def main():
 
     input_files = collect_inputs(input_path)
     if not input_files:
-        print(f"[clean] 未找到输入文件: {input_path}")
-        print("[clean] 请先运行 scripts/collect/run.py 采集数据，或确认 data/raw/ 下有 jsonl/csv 文件。")
+        print(f"[clean] 未找到真实数据: {input_path}")
+        print("[clean] 未找到真实数据，请先采集或通过 --input 指定。")
         sys.exit(0)
 
     kws = load_ai_keywords()

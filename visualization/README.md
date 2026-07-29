@@ -31,15 +31,75 @@ python3 visualization/dashboard.py --static --data path/to/data.jsonl
 > 不带 `--static` 直接 `python3 visualization/dashboard.py` 同样会执行静态导出，
 > 保证无 streamlit 环境下也可用。
 
-## 三、数据来源优先级
+## 交互式仪表盘运行说明（方案第14条）
 
-`load_data()` 按以下顺序查找数据：
+> 对应总体方案第 14 条"交互式仪表盘"要求；技术栈见方案第 12 条（streamlit/dash）。
+> `dashboard.py` 已内置 streamlit 可选依赖分支（`HAS_STREAMLIT` 标志 + `run_streamlit_app()`），
+> 在 `streamlit run` 上下文中自动进入交互模式，缺失时退化为纯静态图脚本。
 
-1. `data/processed/` 下的 `csv` / `jsonl`（标注后产物，按修改时间最新者优先）
-2. `data/raw/sample_pipeline_validation.jsonl`（流水线校验样本，带重试 3 次，兼容并行写入）
-3. 以上均无 → 打印友好提示并以**退出码 0** 结束（不视为失败）
+### 1. 运行命令
+
+```bash
+streamlit run visualization/dashboard.py
+```
+
+启动后 streamlit 默认在本地 `http://localhost:8501` 提供交互式页面；浏览器通常会自动打开。
+若在远程服务器/沙箱运行，可通过 `--server.port`、`--server.address` 调整监听，或用 SSH 端口转发访问。
+
+### 2. 前置依赖
+
+```bash
+pip install streamlit pandas numpy matplotlib seaborn
+```
+
+- `matplotlib` / `seaborn` / `pandas` / `numpy`：图表渲染与数据处理（必需）
+- `streamlit`：交互仪表盘后端（仅交互模式需要；缺失时 `dashboard.py` 会自动回退到 `--static` 静态导出，不会报错）
+
+### 3. 数据要求
+
+需有真实标注数据 `data/processed/annotated.jsonl`（约 2.7 MB，本仓库已包含）。
+`load_data()` 默认按修改时间最新者优先扫描 `data/processed/` 下的 `csv` / `jsonl`；
+若该目录为空，仪表盘会在页面顶部给出友好提示，并以退出码 0 结束（不视为失败）。
+也可通过命令行参数显式指定：`streamlit run visualization/dashboard.py -- --data path/to/other.jsonl`
+（注意 `--` 用于分隔 streamlit 自身参数与脚本参数）。
+
+### 4. 交互功能说明
+
+进入交互模式后，`run_streamlit_app(df)` 会基于真实数据提供：
+
+- **顶部概览指标**：样本量、AI 生成占比、平均风险 R、高风险（R≥0.6）占比四个 `st.metric` 卡片；
+- **侧边栏筛选**：按平台下拉过滤（`st.selectbox`），并实时展示 AI 分组样本数（`st.dataframe`）；
+- **八张交互式图表**（与静态导出一致，两列网格布局，`st.pyplot`）：
+  ① 平台分布 ② AI vs 非AI 传播效果对比 ③ 议题分布 ④ 风险指数 R 分布
+  ⑤ 载体×风险 ⑥ 情绪倾向分布 ⑦ 相关性热力图 ⑧ 风险五维雷达；
+- 每张图表在交互展示的同时，**同步导出 PNG 至 `analysis/figures/`**，便于答辩材料复用；
+- 字段缺失或样本不足的图表会以 `st.info` / `st.warning` 友好提示，不会让页面崩溃。
+
+### 5. 验证状态
+
+| 项 | 状态 | 说明 |
+|---|---|---|
+| streamlit 交互分支代码 | ✅ 已就绪 | `dashboard.py` 含 `HAS_STREAMLIT`、`run_streamlit_app()`、`_in_streamlit_runtime()`，模块导入后 `HAS_STREAMLIT=True`，`run_streamlit_app` 可调用 |
+| streamlit 依赖安装 | ✅ 已安装 | 沙箱内 `pip install streamlit` 成功，版本 `1.60.0`；`import streamlit` 通过 |
+| 其他依赖 | ✅ 已就绪 | pandas `3.0.5`、numpy `2.5.1`、matplotlib `3.11.1`、seaborn `0.13.2` |
+| 真实数据 | ✅ 已存在 | `data/processed/annotated.jsonl`（约 2.7 MB） |
+| 中文字体 | ✅ 已检测 | 沙箱内检测到 `WenQuanYi Zen Hei`，启用中文标签 |
+| `streamlit run` 实测运行 | ⚠️ 未实测 | 沙箱无 GUI/浏览器，无法执行 `streamlit run` 端到端验证；本次未伪造运行截图 |
+
+> 说明：streamlit 交互模式代码已就绪且依赖与数据齐备；`streamlit run` 端到端页面渲染待在有 GUI/浏览器的本地或答辩机环境实测确认。本仓库不提供任何伪造的运行截图。
+
+## 三、数据来源
+
+`load_data()` 从以下位置加载真实数据：
+
+1. `data/processed/` 下的 `csv` / `jsonl`（标注后产物，按修改时间最新者优先；典型为 `data/processed/annotated.jsonl`）
+2. 以上均无 → 打印友好提示并以**退出码 0** 结束（不视为失败）
+
+也可通过 `--data` 显式指定任意 `csv` / `jsonl` 路径，覆盖默认查找顺序。
 
 字段别名映射见 `_FIELD_ALIASES`，兼容标注 schema 的中英文字段名。
+
+> 仓库不再保留任何合成样本作为管线兜底输入。早期方法学验证用的合成样本已移至 `data/external/方法学历史/`，仅作历史记录，不参与管线。
 
 ## 四、依赖
 

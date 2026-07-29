@@ -18,10 +18,10 @@
     # 3) 指定数据文件
     python3 visualization/dashboard.py --static --data path/to/data.jsonl
 
-数据来源优先级：
+数据来源：
     1) /workspace/data/processed/ 下的 csv / jsonl（标注后产物，优先）
-    2) /workspace/data/raw/sample_pipeline_validation.jsonl（流水线校验样本，fallback）
-    3) 以上均无 → 打印友好提示并以退出码 0 结束（不视为失败）
+    2) 以上均无 → 打印友好提示并以退出码 0 结束（不视为失败）
+    3) 可通过 --data 显式指定任意 csv/jsonl 路径覆盖默认查找顺序
 
 依赖：matplotlib、seaborn、pandas、numpy；streamlit 可选（缺失时自动退化为纯静态图）。
 """
@@ -32,7 +32,6 @@ import glob
 import json
 import logging
 import sys
-import time
 from pathlib import Path
 from typing import Optional
 
@@ -48,7 +47,6 @@ import seaborn as sns
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = ROOT / "data" / "processed"
-RAW_FALLBACK = ROOT / "data" / "raw" / "sample_pipeline_validation.jsonl"
 FIG_DIR = ROOT / "analysis" / "figures"
 
 logging.basicConfig(
@@ -137,13 +135,12 @@ def _read_any(path: Path) -> Optional[pd.DataFrame]:
     return None
 
 
-def load_data(explicit: Optional[str] = None, retry: int = 3, interval: float = 3.0
-              ) -> Optional[pd.DataFrame]:
+def load_data(explicit: Optional[str] = None) -> Optional[pd.DataFrame]:
     """
-    按优先级加载数据：
+    加载真实数据：
         0) 命令行 --data 显式指定
         1) data/processed/ 下 csv/jsonl（最新修改者优先）
-        2) data/raw/sample_pipeline_validation.jsonl（带重试，兼容并行写入）
+        2) 以上均无 → 打印友好提示并返回 None（不视为失败）
     返回 DataFrame 或 None。
     """
     # 0) 显式指定
@@ -170,17 +167,9 @@ def load_data(explicit: Optional[str] = None, retry: int = 3, interval: float = 
             log.info(f"从 processed 加载数据: {c} ({len(df)} 行)")
             return df
 
-    # 2) raw fallback（重试，兼容另一子代理并行写入）
-    for attempt in range(1, retry + 1):
-        if RAW_FALLBACK.exists():
-            df = _read_any(RAW_FALLBACK)
-            if df is not None and len(df):
-                log.info(f"从 raw fallback 加载数据: {RAW_FALLBACK} ({len(df)} 行) [第 {attempt} 次尝试]")
-                return df
-        if attempt < retry:
-            log.info(f"等待 {RAW_FALLBACK.name} 就绪... 第 {attempt}/{retry} 次重试（{interval}s 后）")
-            time.sleep(interval)
-
+    # 2) 无真实数据：友好提示并返回 None（不再回退到任何合成样本）
+    log.info("未找到真实数据：data/processed/ 下无 csv/jsonl。"
+             "请先运行数据采集/标注流程，或通过 --data 显式指定数据文件。")
     return None
 
 
@@ -815,8 +804,8 @@ def main() -> int:
         df = load_data(explicit=args.data)
         if df is None:
             st.warning(L(
-                "未找到数据文件。请先运行数据采集/标注流程，或放置数据到 data/processed/、data/raw/sample_pipeline_validation.jsonl",
-                "No data file found. Run collection/annotation first, or place data under data/processed/ or data/raw/sample_pipeline_validation.jsonl"
+                "未找到数据文件。请先运行数据采集/标注流程，或放置数据到 data/processed/，或通过 --data 显式指定",
+                "No data file found. Run collection/annotation first, place data under data/processed/, or pass --data"
             ))
             return 0
         df = _norm_columns(df)
@@ -830,11 +819,11 @@ def main() -> int:
         msg = L(
             "[可视化] 未找到数据文件：\n"
             "  - data/processed/ 下无 csv/jsonl\n"
-            f"  - {RAW_FALLBACK.name} 不存在（重试已耗尽）\n"
             "请先运行数据采集（scripts/collect/run.py）或标注流水线，"
-            "或将数据放入上述路径后重试。本次以退出码 0 友好结束。",
-            "[viz] No data file found. Place data under data/processed/ or "
-            "data/raw/sample_pipeline_validation.jsonl then retry. Exit 0."
+            "或将数据放入 data/processed/ 后重试，或通过 --data 显式指定。"
+            "本次以退出码 0 友好结束。",
+            "[viz] No data file found. Place data under data/processed/ "
+            "or pass --data then retry. Exit 0."
         )
         print(msg)
         return 0
